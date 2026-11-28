@@ -152,7 +152,17 @@ completed successfully after rerunning the failed API 36 job: `verify` `46150280
 
 ## Milestone 8 — Package manager and Git
 
-- [ ] Package search/install/remove UI; runtime inventory; Git status/diff/commit/branch
+- [x] Package search/install/remove UI; runtime inventory; `pkg` client and parsers
+- [x] Git status/diff/commit/branch UI; `git` client and strict validation
+- [x] Shared runtime command executor behind the existing `ProcessLauncher` seam
+- [x] JVM unit tests for clients, parsers, validation, and command execution
+- [x] Instrumentation tests for both ViewModels and dashboard navigation
+- [x] Milestone specification and honest risk/test documentation
+
+**Specification:** [docs/MILESTONE_8.md](MILESTONE_8.md).  
+**Status:** Implemented on `feat/m8-package-manager-git`; PR/CI evidence is added below
+after the required workflows pass on the branch head. No merge occurs without explicit
+user approval. Physical ARM64 `pkg`/`git` execution remains the accepted R1 gap.
 
 ## Milestone 9 — Preview and development servers
 

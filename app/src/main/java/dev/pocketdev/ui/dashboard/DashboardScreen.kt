@@ -13,9 +13,11 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.text.font.FontWeight
@@ -33,6 +35,8 @@ fun DashboardRoute(
     agentState: AgentState,
     agentProvisioning: Boolean,
     onInstallAgent: () -> Unit,
+    onOpenPackages: () -> Unit,
+    onOpenGit: () -> Unit,
 ) {
     DashboardScreen(
         projectCount = projectCount,
@@ -42,6 +46,8 @@ fun DashboardRoute(
         agentState = agentState,
         agentProvisioning = agentProvisioning,
         onInstallAgent = onInstallAgent,
+        onOpenPackages = onOpenPackages,
+        onOpenGit = onOpenGit,
     )
 }
 
@@ -54,6 +60,8 @@ fun DashboardScreen(
     agentState: AgentState,
     agentProvisioning: Boolean,
     onInstallAgent: () -> Unit,
+    onOpenPackages: () -> Unit,
+    onOpenGit: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(
@@ -110,6 +118,38 @@ fun DashboardScreen(
             status = stringResource(R.string.dashboard_project_count, projectCount),
             hint = null,
         )
+
+        ToolShortcuts(
+            onOpenPackages = onOpenPackages,
+            onOpenGit = onOpenGit,
+        )
+    }
+}
+
+@Composable
+private fun ToolShortcuts(
+    onOpenPackages: () -> Unit,
+    onOpenGit: () -> Unit,
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(
+            text = stringResource(R.string.dashboard_tools_title),
+            style = MaterialTheme.typography.titleMedium,
+        )
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Button(
+                onClick = onOpenPackages,
+                modifier = Modifier.testTag("dashboard_packages"),
+            ) {
+                Text(stringResource(R.string.dashboard_packages_action))
+            }
+            OutlinedButton(
+                onClick = onOpenGit,
+                modifier = Modifier.testTag("dashboard_git"),
+            ) {
+                Text(stringResource(R.string.dashboard_git_action))
+            }
+        }
     }
 }
 

@@ -50,6 +50,10 @@ Maintained per the mandatory testing policy ([section 10](TESTING_POLICY.md#10-t
 | Project (data) | model | unit | (covered by ProjectStore test) | verify | Verified |
 | RuntimeState (data) | model | unit | (covered by state-machine test) | verify | Verified |
 | HttpAgentDownloader | delegator | unit | (covered transitively by HttpBootstrapDownloaderTest) | verify | Verified |
+| TermuxPackageClient | package search/inventory/update/install/remove argv, validation, failure tail | unit | `core/.../packages/TermuxPackageClientTest.kt` | verify | Pending — M8 branch |
+| PackageOutputParser | noisy/deduplicated search output, installed-version lines | unit | `core/.../packages/PackageOutputParserTest.kt` | verify | Pending — M8 branch |
+| GitClient | status probe/branch/porcelain, branch listing, diff cap/path guard, stage-all commit argv, ref validation | unit | `core/.../git/GitClientTest.kt` | verify | Pending — M8 branch |
+| GitStatusParser | modified/untracked/rename lines, branch current marker | unit | `core/.../git/GitStatusParserTest.kt` | verify | Pending — M8 branch |
 
 ## Runtime (`:runtime`)
 
@@ -66,6 +70,7 @@ Maintained per the mandatory testing policy ([section 10](TESTING_POLICY.md#10-t
 | OpenCodeController | provision/start/stop | unit | missing (Android-bound) | - | Pending |
 | RuntimeExecutionHealthCheck | real Bionic exec | integration | missing (device-bound) | - | Pending |
 | RuntimeController (full) | provisioning orchestration | unit | missing (Android-bound) | - | Pending |
+| RuntimeCommandExecutor | injected launcher cwd/argv, output capture, missing program fail-closed, timeout path | unit | `runtime/.../command/RuntimeCommandExecutorTest.kt` | verify | Pending — M8 branch |
 
 ## App (`:app`)
 
@@ -101,6 +106,9 @@ Maintained per the mandatory testing policy ([section 10](TESTING_POLICY.md#10-t
 | AppContainer shared project selection | agent/explorer share one root | instrumentation | `app/src/androidTest/.../FilesViewModelTest.kt` | android-emulator | Verified (runs 45336260899, 45341647148) |
 | AppContainer | object graph | unit | missing (Context-bound) | - | Pending |
 | Compose screens | rendering | instrumentation | `app/src/androidTest/.../NavigationTest.kt` | android-emulator | Partial (navigation/Files/Terminal smoke) |
+| PackageViewModel | search results, install refresh/success, blank-query validation | instrumentation | `app/src/androidTest/.../packages/PackageViewModelTest.kt` | android-emulator | Pending — M8 branch |
+| GitViewModel | initial status/branches, diff, commit-all message trimming, checkout | instrumentation | `app/src/androidTest/.../git/GitViewModelTest.kt` | android-emulator | Pending — M8 branch |
+| Dashboard → Packages/Git navigation | both hidden dashboard shortcuts open their routes | instrumentation | `app/src/androidTest/.../NavigationTest.kt` | android-emulator | Pending — M8 branch |
 
 ## Native payloads (static, x86_64 runner)
 
@@ -117,3 +125,4 @@ Maintained per the mandatory testing policy ([section 10](TESTING_POLICY.md#10-t
 - `OpenCodeController` and `RuntimeController` orchestration — Android-bound; covered indirectly by `:core`/`:runtime` unit tests and manual device runs.
 - Real OpenCode env-auth handshake on ARM64 with a saved provider key — config/env and redaction contracts are proven on x86_64, not a device provider response (risk R1).
 - Custom OpenAI-compatible provider endpoints — current UI has no `package`/`baseURL` fields; only provider/model/key are covered.
+- Real `pkg`/`git` execution under the relocated ARM64 prefix — M8 tests prove argv/parsing/state/navigation with injected seams only; repository availability stays open under R13/R28.

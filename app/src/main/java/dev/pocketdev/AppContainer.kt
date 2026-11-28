@@ -3,6 +3,8 @@ package dev.pocketdev
 import android.content.Context
 import dev.pocketdev.credentials.ApiKeyStore
 import dev.pocketdev.credentials.KeystoreApiKeyStore
+import dev.pocketdev.core.git.GitClient
+import dev.pocketdev.core.packages.TermuxPackageClient
 import dev.pocketdev.core.runtime.RuntimePaths
 import dev.pocketdev.core.settings.AgentSettings
 import dev.pocketdev.core.workspace.Project
@@ -10,6 +12,7 @@ import dev.pocketdev.core.workspace.ProjectStore
 import dev.pocketdev.runtime.OpenCodeController
 import dev.pocketdev.runtime.RuntimeAgentConfig
 import dev.pocketdev.runtime.RuntimeController
+import dev.pocketdev.runtime.command.RuntimeCommandExecutor
 import dev.pocketdev.settings.ThemeMode
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -106,6 +109,21 @@ class AppContainer(
 
     /** OpenCode Bionic acquisition and process control (ADR-0003). */
     val openCode: OpenCodeController = OpenCodeController(appContext)
+
+    /** One-shot command transport for Milestone 8 tools inside the runtime prefix. */
+    val commandExecutor: RuntimeCommandExecutor = RuntimeCommandExecutor(runtime.processLauncher())
+
+    /** Termux `pkg` client used by the package manager screen. */
+    val packageClient: TermuxPackageClient = TermuxPackageClient(
+        pkgProgram = File(paths.prefix, "bin/pkg"),
+        executor = commandExecutor,
+    )
+
+    fun gitClient(workingDir: File = validatedProjectRoot()): GitClient = GitClient(
+        gitProgram = File(paths.prefix, "bin/git"),
+        executor = commandExecutor,
+        workingDir = workingDir,
+    )
 
     private val preferences =
         appContext.getSharedPreferences(PREFERENCES_NAME, Context.MODE_PRIVATE)

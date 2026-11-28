@@ -101,3 +101,25 @@ Defects reproduced by failing regressions before fixes, then closed with CI evid
 - D11/D12 baseline evidence and documentation drift: deterministic JVM/Android benchmark records in `docs/PERFORMANCE_BASELINE.md` and this reconciliation.
 
 No editor assertion was deleted, skipped, or loosened. The remaining open items are the pre-existing runtime ARM64 gap (R1), provider-specific atomicity (R23), and performance monitoring without thresholds (R25). Latest passing evidence for this reconciliation is recorded in `docs/IMPLEMENTATION_ROADMAP.md`.
+
+## Milestone 8 reconciliation
+
+`verify.yml` now covers the new pure-JVM seams: package/Git argv construction and input
+validation, package/Git output parsing, Git commit-all staging order, diff truncation,
+and the runtime command executor's injected-launch/missing-program behavior. These are
+tests of our contracts, not proof of upstream tool behavior.
+
+`android-emulator.yml` now covers the new ViewModels with fake `PackageOperations` and
+`GitOperations`, plus dashboard navigation to both dashboard-reachable routes. The new
+routes are intentionally hidden from the bottom bar to keep the existing seven-tab
+navigation unchanged.
+
+Gaps kept explicit rather than papered over:
+
+- Real `pkg`/`git` behavior under the relocated ARM64 prefix (R1/R13/R28).
+- Repository credentials, clone/fetch/push, merge/rebase, and conflict resolution are
+  outside M8 scope.
+- `git add -A` stage-all semantics remain a documented UX limitation (R30); the commit
+  action requires explicit confirmation and never runs in the background.
+- Coverage statuses in `docs/TEST_COVERAGE.md` remain `Pending — M8 branch` until the
+  required workflows pass on the branch head; no CI evidence is claimed before it exists.

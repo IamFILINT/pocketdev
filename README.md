@@ -30,6 +30,7 @@ AI coding agent (OpenCode Bionic).
 | 6 — Terminal and filesystem | Done: file explorer, shared project identity, and real PTY terminal (PRs #37/#38) |
 | 7 — Code editor | Done: syntax highlighting, tabs, search/replace, undo/redo, external-change recovery (PR #40) |
 | 7.5 — Editor reliability | Done: stable tabs, safe writes, strict decoding, recovery, IME/selection, formatting, baselines (PR #41, merge `2424a4c`) |
+| 8 — Package manager and Git | Implemented on `feat/m8-package-manager-git`; PR/CI evidence pending |
 
 ## Principles
 
