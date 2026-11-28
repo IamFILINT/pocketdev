@@ -50,10 +50,10 @@ Maintained per the mandatory testing policy ([section 10](TESTING_POLICY.md#10-t
 | Project (data) | model | unit | (covered by ProjectStore test) | verify | Verified |
 | RuntimeState (data) | model | unit | (covered by state-machine test) | verify | Verified |
 | HttpAgentDownloader | delegator | unit | (covered transitively by HttpBootstrapDownloaderTest) | verify | Verified |
-| TermuxPackageClient | package search/inventory/update/install/remove argv, validation, failure tail | unit | `core/.../packages/TermuxPackageClientTest.kt` | verify | Pending — M8 branch |
-| PackageOutputParser | noisy/deduplicated search output, installed-version lines | unit | `core/.../packages/PackageOutputParserTest.kt` | verify | Pending — M8 branch |
-| GitClient | status probe/branch/porcelain, branch listing, diff cap/path guard, stage-all commit argv, ref validation | unit | `core/.../git/GitClientTest.kt` | verify | Pending — M8 branch |
-| GitStatusParser | modified/untracked/rename lines, branch current marker | unit | `core/.../git/GitStatusParserTest.kt` | verify | Pending — M8 branch |
+| TermuxPackageClient | package search/inventory/update/install/remove argv, validation, failure tail | unit | `core/.../packages/TermuxPackageClientTest.kt` | verify | Verified (PR #42) |
+| PackageOutputParser | noisy/deduplicated search output, installed-version lines | unit | `core/.../packages/PackageOutputParserTest.kt` | verify | Verified (PR #42) |
+| GitClient | status probe/branch/porcelain, branch listing, diff cap/path guard, stage-all commit argv, ref validation | unit | `core/.../git/GitClientTest.kt` | verify | Verified (PR #42) |
+| GitStatusParser | modified/untracked/rename lines, branch current marker | unit | `core/.../git/GitStatusParserTest.kt` | verify | Verified (PR #42) |
 
 ## Runtime (`:runtime`)
 
@@ -70,7 +70,7 @@ Maintained per the mandatory testing policy ([section 10](TESTING_POLICY.md#10-t
 | OpenCodeController | provision/start/stop | unit | missing (Android-bound) | - | Pending |
 | RuntimeExecutionHealthCheck | real Bionic exec | integration | missing (device-bound) | - | Pending |
 | RuntimeController (full) | provisioning orchestration | unit | missing (Android-bound) | - | Pending |
-| RuntimeCommandExecutor | injected launcher cwd/argv, output capture, missing program fail-closed, timeout path | unit | `runtime/.../command/RuntimeCommandExecutorTest.kt` | verify | Pending — M8 branch |
+| RuntimeCommandExecutor | injected launcher cwd/argv, output capture, missing program fail-closed, timeout path | unit | `runtime/.../command/RuntimeCommandExecutorTest.kt` | verify | Verified (PR #42) |
 
 ## App (`:app`)
 
@@ -106,16 +106,16 @@ Maintained per the mandatory testing policy ([section 10](TESTING_POLICY.md#10-t
 | AppContainer shared project selection | agent/explorer share one root | instrumentation | `app/src/androidTest/.../FilesViewModelTest.kt` | android-emulator | Verified (runs 45336260899, 45341647148) |
 | AppContainer | object graph | unit | missing (Context-bound) | - | Pending |
 | Compose screens | rendering | instrumentation | `app/src/androidTest/.../NavigationTest.kt` | android-emulator | Partial (navigation/Files/Terminal smoke) |
-| PackageViewModel | search results, install refresh/success, blank-query validation | instrumentation | `app/src/androidTest/.../packages/PackageViewModelTest.kt` | android-emulator | Pending — M8 branch |
-| GitViewModel | initial status/branches, diff, commit-all message trimming, checkout | instrumentation | `app/src/androidTest/.../git/GitViewModelTest.kt` | android-emulator | Pending — M8 branch |
-| Dashboard → Packages/Git navigation | both hidden dashboard shortcuts open their routes | instrumentation | `app/src/androidTest/.../NavigationTest.kt` | android-emulator | Pending — M8 branch |
+| PackageViewModel | search results, install refresh/success, blank-query validation | instrumentation | `app/src/androidTest/.../packages/PackageViewModelTest.kt` | android-emulator | Verified (PR #42) |
+| GitViewModel | initial status/branches, diff, commit-all message trimming, checkout | instrumentation | `app/src/androidTest/.../git/GitViewModelTest.kt` | android-emulator | Verified (PR #42) |
+| Dashboard → Packages/Git navigation | both hidden dashboard shortcuts open their routes | instrumentation | `app/src/androidTest/.../NavigationTest.kt` | android-emulator | Verified (PR #42) |
 
 ## Native payloads (static, x86_64 runner)
 
 | Artifact | Expected | Test type | Location | Workflow | Status |
 | --- | --- | --- | --- | --- | --- |
-| OpenCode Bionic opencode (aarch64) | size, SHA-256, ELF64 AArch64 | static | `native-runtime-ci.yml` | native-runtime-ci | Verified (run 45006056315) |
-| Termux bootstrap-aarch64.zip | size, SHA-256, zip integrity | static | `native-runtime-ci.yml` | native-runtime-ci | Verified (run 45006056315) |
+| OpenCode Bionic opencode (aarch64) | size, SHA-256, ELF64 AArch64 | static | `native-runtime-ci.yml` | native-runtime-ci | Verified (PR #42, run 46159185502) |
+| Termux bootstrap-aarch64.zip | size, SHA-256, zip integrity | static | `native-runtime-ci.yml` | native-runtime-ci | Verified (PR #42, run 46159185502) |
 
 ## Known unverified (honest)
 

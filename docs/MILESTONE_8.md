@@ -78,6 +78,7 @@ directly.
 
 ## Evidence
 
-Implementation is on branch `feat/m8-package-manager-git`. CI run IDs and final merge
-status are recorded in `docs/IMPLEMENTATION_ROADMAP.md` and `SESSION_NOTES.md` after the
-required workflows complete. Physical ARM64 execution remains the accepted R1 gap.
+Implementation is on branch `feat/m8-package-manager-git` behind PR #42. All required
+checks passed on branch head `4c998bc`: `verify` `46159185536`, `android-emulator`
+`46159185591` (API 29 + 36), and `native-runtime-ci` `46159185502`. No merge was
+performed without explicit user approval. Physical ARM64 execution remains the accepted R1 gap.

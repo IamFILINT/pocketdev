@@ -614,3 +614,16 @@
 - Honest limits: no clone/credentials/merge UI, no automatic package refresh, no shell
   argv strings, Git commit-all uses explicit `git add -A` confirmation, and real ARM64
   `pkg`/`git` execution remains unverified under R1/R13/R28.
+
+### Milestone 8 CI closeout
+- CI caught and fixes resolved three compile issues: interface default arguments in
+  `GitClient.diff`, `Sequence` vs `List` parser return types, a `RuntimeProcessLauncher`
+  adapter in `RuntimeController.processLauncher()`, and a cross-module smart cast in
+  `GitScreen`. Fix commits: `733dce0`, `5b632d1`, and `4c998bc`.
+- PR #42 branch-head checks are all green at `4c998bc`: `verify` `46159185536`,
+  `android-emulator` `46159185591` (API 29 and API 36), and `native-runtime-ci`
+  `46159185502`. Push-head checks also passed (`46159181231`, `46159181168`,
+  `46159181215`).
+- Final evidence was recorded in the milestone, roadmap, architecture, risk, testing,
+  coverage, audit, and README docs. No merge was performed; explicit user approval is
+  still required.

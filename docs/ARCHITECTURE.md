@@ -1,7 +1,7 @@
 # PocketDev — Architecture
 
 > Status: Milestone 7.5 (editor reliability) complete; Milestone 8 implemented on
-> `feat/m8-package-manager-git` with CI pending. Domain logic stays in `:core`;
+> `feat/m8-package-manager-git` with PR #42 CI green and merge pending approval. Domain logic stays in `:core`;
 > `:runtime` holds the Android-only environment, linker-hop process spawn, execution
 > health checks, OpenCode Bionic provisioning + `serve` supervision, and the shared
 > one-shot command executor. The app shell talks to both through small controller APIs.

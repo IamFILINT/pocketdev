@@ -160,9 +160,12 @@ completed successfully after rerunning the failed API 36 job: `verify` `46150280
 - [x] Milestone specification and honest risk/test documentation
 
 **Specification:** [docs/MILESTONE_8.md](MILESTONE_8.md).  
-**Status:** Implemented on `feat/m8-package-manager-git`; PR/CI evidence is added below
-after the required workflows pass on the branch head. No merge occurs without explicit
-user approval. Physical ARM64 `pkg`/`git` execution remains the accepted R1 gap.
+**Status:** PR #42 is open on `feat/m8-package-manager-git` with all required checks
+green at branch head `4c998bc`: `verify` `46159185536`, `android-emulator` `46159185591`
+(API 29 + 36), and `native-runtime-ci` `46159185502`. Push-head evidence is also green:
+`verify` `46159181231`, `android-emulator` `46159181168`, and `native-runtime-ci`
+`46159181215`. No merge occurs without explicit user approval. Physical ARM64
+`pkg`/`git` execution remains the accepted R1 gap.
 
 ## Milestone 9 — Preview and development servers
 
