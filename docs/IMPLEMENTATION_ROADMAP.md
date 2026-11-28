@@ -152,7 +152,22 @@ completed successfully after rerunning the failed API 36 job: `verify` `46150280
 
 ## Milestone 8 — Package manager and Git
 
-- [ ] Package search/install/remove UI; runtime inventory; Git status/diff/commit/branch
+- [x] Package search/install/remove UI; runtime inventory; `pkg` client and parsers
+- [x] Git status/diff/commit/branch UI; `git` client and strict validation
+- [x] Shared runtime command executor behind the existing `ProcessLauncher` seam
+- [x] JVM unit tests for clients, parsers, validation, and command execution
+- [x] Instrumentation tests for both ViewModels and dashboard navigation
+- [x] Milestone specification and honest risk/test documentation
+
+**Specification:** [docs/MILESTONE_8.md](MILESTONE_8.md).  
+**Status:** PR #42 is open on `feat/m8-package-manager-git` with all required checks
+green on implementation head `4c998bc`: `verify` `46159185536`, `android-emulator`
+`46159185591` (API 29 + 36), and `native-runtime-ci` `46159185502`. Push-head evidence
+is also green: `verify` `46159181231`, `android-emulator` `46159181168`, and
+`native-runtime-ci` `46159181215`. Post-implementation docs push `54a063c` passed with
+`verify` `46160015000`, `android-emulator` `46160015024`, and `native-runtime-ci`
+`46160015006` after one transient API 29 `EditorInputUiTest` OOM rerun. No merge occurs
+without explicit user approval. Physical ARM64 `pkg`/`git` execution remains the accepted R1 gap.
 
 ## Milestone 9 — Preview and development servers
 

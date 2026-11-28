@@ -1,17 +1,18 @@
 # PocketDev — Architecture
 
-> Status: Milestone 7.5 (editor reliability) complete. Domain logic stays in
-> `:core`; `:runtime` holds the Android-only environment, linker-hop process spawn,
-> execution health checks, and OpenCode Bionic provisioning + `serve` supervision.
-> The app shell talks to both through small controller APIs.
+> Status: Milestone 7.5 (editor reliability) complete; Milestone 8 implemented on
+> `feat/m8-package-manager-git` with PR #42 CI green and merge pending approval. Domain logic stays in `:core`;
+> `:runtime` holds the Android-only environment, linker-hop process spawn, execution
+> health checks, OpenCode Bionic provisioning + `serve` supervision, and the shared
+> one-shot command executor. The app shell talks to both through small controller APIs.
 
 ## Module layout
 
 | Module | Type | Purpose |
 | --- | --- | --- |
 | `:app` | Android application (Compose) | UI shell, navigation, screens, Android-specific wiring |
-| `:core` | Pure Kotlin/JVM library | Domain logic with no Android dependencies: validation, path safety, project registry, state machines, redaction, agent pins/installer, serve-output parsing, JSON reader, OpenCode HTTP API client, editor text codec/buffer/search/syntax/formatting, draft serialization, and JVM performance baselines |
-| `:runtime` | Android library | Bootstrap wiring (environment, linker-hop spawn, preload, execution health) and the OpenCode agent: provisioning, `serve` supervision, connection state |
+| `:core` | Pure Kotlin/JVM library | Domain logic with no Android dependencies: validation, path safety, project registry, state machines, redaction, agent pins/installer, serve-output parsing, JSON reader, OpenCode HTTP API client, editor text codec/buffer/search/syntax/formatting, draft serialization, JVM performance baselines, package-manager client/parsers, Git client/parsers |
+| `:runtime` | Android library | Bootstrap wiring (environment, linker-hop spawn, preload, execution health), OpenCode provisioning/`serve` supervision/connection state, and `RuntimeCommandExecutor` for one-shot package/Git commands |
 
 Keeping `:core` Android-free means its logic is testable on a plain JVM in CI, fast and
 without an emulator. The agent is a special case: its **binary** is Android-only, but
@@ -24,7 +25,7 @@ Module split status (later milestones):
 | --- | --- | --- |
 | `:terminal` | JNI/native PTY host under `app/src/main/cpp` plus Kotlin session management in `:app` | Dedicated module extraction |
 | `:ai` | Process controller in `:runtime`; API client, parser, pins, and installer in `:core`; SSE/permission UI in `:app` (Milestone 5) | Dedicated module extraction |
-| `:workspace` | File explorer and editor file synchronization in `:core`/`:app` (Milestones 6–7.5) | Git and dedicated module extraction |
+| `:workspace` | File explorer, editor file synchronization, and Git client in `:core`/`:app` (Milestones 6–8) | Dedicated module extraction |
 
 As of M7.5, the PTY host is implemented in the app instead of a separate
 `:terminal` module; the module split is deferred. `TerminalViewModel` requires
@@ -115,6 +116,27 @@ auto-restores a discarded or changed disk file: it requires hash+size equality o
 explicit user choice. See `docs/PERFORMANCE_BASELINE.md` for the measured baseline and
 `docs/RISK_REGISTER.md` for the remaining provider-specific atomicity limitation.
 
+## Data flow (Milestone 8 — package manager and Git)
+
+```
+DashboardScreen
+  ├── Packages shortcut -> PackageRoute -> PackageViewModel
+  │     └── PackageOperations (fake in tests, TermuxPackageClient in AppContainer)
+  │           └── CommandExecutor argv -> RuntimeCommandExecutor
+  │                 -> ProcessLauncher -> linker64 -> $PREFIX/bin/pkg
+  └── Git shortcut -> GitRoute -> GitViewModel
+        └── GitOperations (fake in tests, GitClient in AppContainer)
+              └── CommandExecutor argv -> RuntimeCommandExecutor
+                    -> ProcessLauncher -> linker64 -> $PREFIX/bin/git
+                    workingDir = validated selected project root
+```
+
+`AppContainer` owns one `RuntimeCommandExecutor` so package and Git commands share the
+same launch seam, timeout behavior, and environment. ViewModels never touch `Process`;
+screens never construct argv. Git is bound to the selected project root at client
+creation time, matching the shared project identity used by Files, Editor, Agent, and
+Terminal.
+
 ## Key decisions
 
 1. **Kotlin + Jetpack Compose.** No existing codebase constraint existed (fresh
@@ -155,6 +177,11 @@ explicit user choice. See `docs/PERFORMANCE_BASELINE.md` for the measured baseli
     digest as the primary external-change signal, and keeps drafts app-private and
     conflict-gated. Performance work starts from committed JVM/Android baselines;
     no file-size limit was reduced and no correctness assertion was weakened.
+12. **Package/Git commands are argv-based one-shot operations.** Pure clients in
+    `:core` validate input and parse output; only `RuntimeCommandExecutor` in `:runtime`
+    touches `ProcessLauncher`. There is no shell string, no implicit `latest`, no
+    auto-refresh, and no credential/clone path. Git commit-all is explicit about
+    staging every change before the user confirms.
 
 ## Security boundaries
 
@@ -174,3 +201,11 @@ explicit user choice. See `docs/PERFORMANCE_BASELINE.md` for the measured baseli
 - Editor saves stage then commit with atomic move where possible; fallback cleanup and
   stale-signature rejection prevent partial or silent overwrites. Provider-specific
   atomicity remains an explicit limitation in `docs/RISK_REGISTER.md`.
+- Package names/queries and Git refs/messages are validated before argv construction;
+  command programs are files under the app-owned runtime prefix and are checked for
+  existence before launch.
+- Diff paths reuse `PathSafety.isSafeRelativePath`; absolute paths and `..` are rejected.
+- Diff output is capped and marked truncated so a large repository change cannot flood
+  UI state.
+- Git commits require explicit confirmation because `add -A` stages every changed file
+  in the selected project; no interactive rebase/merge/credential path exists.

@@ -9,7 +9,7 @@
 
 | Layer | Where | What it proves | What it does **not** prove |
 | --- | --- | --- | --- |
-| JVM unit tests (`:core`, `:runtime`, `:app`) | `verify.yml`, `ubuntu-latest`, JDK 17 | Pure logic: pins, checksums, archive safety, journal/resume, path safety, state machines, launch-plan argv/env/cwd, agent model wire shape, redacted runtime config/credential env, serve-output parsing, ANSI terminal buffer, PTY session state/exit decoding, JSON reading, API client auth/encoding, supervision state transitions | Real Android/Bionic behavior |
+| JVM unit tests (`:core`, `:runtime`, `:app`) | `verify.yml`, `ubuntu-latest`, JDK 17 | Pure logic: pins, checksums, archive safety, journal/resume, path safety, state machines, launch-plan argv/env/cwd, agent model wire shape, redacted runtime config/credential env, serve-output parsing, ANSI terminal buffer, PTY session state/exit decoding, JSON reading, API client auth/encoding, supervision state transitions, package/Git argv construction and output parsing, command-executor timeout/missing-program behavior | Real Android/Bionic behavior |
 | Android lint + `assembleDebug` | `verify.yml`, `ubuntu-latest` | Compiles `:app`/`:runtime`/`:core`, lint gates the debug build | Runtime correctness on device |
 | Instrumentation (x86_64 API 29 and 36) | `android-emulator.yml`, KVM, `ReactiveCircus/android-emulator-runner` (pinned) | App launch, navigation, Compose UI basics, real Android loopback HTTP, provider/model selection, Keystore-backed API-key status/save/clear | Bionic PTY sessions and any ARM64 behavior |
 | Opt-in Bionic execution (x86_64 API 30) | `runtime-spike.yml`, manual dispatch | Provisioning, linker64 execution, termux-exec behavior, real `$PREFIX/bin/bash -i` PTY session | ARM64 execution; required-gate enforcement |
@@ -28,9 +28,10 @@ Artifacts: unit-test reports (including core editor benchmark stdout), lint repo
 debug APK.
 
 `android-emulator.yml`: boots x86_64 API 29 and API 36 AVDs and runs
-`connectedDebugAndroidTest` (navigation, Files, loopback HTTP, provider/model
-selection, Keystore-backed API-key persistence, workspace selected-model flows, editor
-ViewModel/data-integrity tests, editor UI/integration tests, IME/Unicode/selection
+`connectedDebugAndroidTest` (navigation — including Packages/Git shortcuts, Files,
+loopback HTTP, provider/model selection, Keystore-backed API-key persistence, workspace
+selected-model flows, editor ViewModel/data-integrity tests, editor UI/integration
+tests, package-manager/Git ViewModel tests with fake operations, IME/Unicode/selection
 tests, and Android recomposition/frame baselines), excluding the opt-in PTY classes
 that run only in `runtime-spike.yml`.
 
@@ -53,6 +54,9 @@ execution only.
 - **ARM64/Bionic execution is not tested in CI.** GitHub-hosted runners cannot build
   or boot an ARM64 Android emulator with the stock toolchain
   (`docs/ARM64_FEASIBILITY.md`, runs `44862773422`, `44866937289`).
+- **Real `pkg`/`git` behavior under the relocated ARM64 prefix is not tested in CI.**
+  Package/Git tests use injected executors and fake operations; instrumentation proves
+  state/navigation only. Actual repository availability remains risk R13/R28.
 - **The OpenCode server is not run in CI.** `OpenCodeServerTest` drives the *same*
   supervision logic against `/bin/sh` scripts, and `OpenCodeApiClientTest` drives the
   *same* client against a real loopback `com.sun.net.httpserver.HttpServer`. Neither
@@ -98,6 +102,14 @@ execution only.
 | Editor ViewModel (tabs, save/dirty, external-change conflict, search/replace, format) | `app/src/androidTest/.../EditorViewModelTest.kt` |
 | Editor UI and Files → editor integration | `app/src/androidTest/.../EditorUiTest.kt` |
 | Compose navigation / runtime spike (opt-in) | `app/src/androidTest/...` |
+| Package client (argv, validation, action results) | `core/.../packages/TermuxPackageClientTest.kt` |
+| Package output parser | `core/.../packages/PackageOutputParserTest.kt` |
+| Git client (status, commit-all argv, diff cap, validation) | `core/.../git/GitClientTest.kt` |
+| Git status/branch parser | `core/.../git/GitStatusParserTest.kt` |
+| Runtime command executor | `runtime/.../command/RuntimeCommandExecutorTest.kt` |
+| Package ViewModel (search/install/error state) | `app/src/androidTest/.../packages/PackageViewModelTest.kt` |
+| Git ViewModel (status/diff/commit/checkout) | `app/src/androidTest/.../git/GitViewModelTest.kt` |
+| Packages/Git dashboard navigation | `app/src/androidTest/.../NavigationTest.kt` |
 
 ## Running tests
 

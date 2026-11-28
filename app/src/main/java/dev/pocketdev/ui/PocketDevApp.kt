@@ -38,6 +38,8 @@ import dev.pocketdev.ui.editor.EditorRoute
 import dev.pocketdev.ui.editor.EditorViewModel
 import dev.pocketdev.ui.files.FilesRoute
 import dev.pocketdev.ui.files.FilesViewModel
+import dev.pocketdev.ui.git.GitRoute
+import dev.pocketdev.ui.packages.PackageRoute
 import dev.pocketdev.ui.projects.ProjectsRoute
 import dev.pocketdev.ui.projects.ProjectsViewModel
 import dev.pocketdev.ui.settings.SettingsRoute
@@ -49,6 +51,7 @@ private enum class Destination(
     val route: String,
     @StringRes val labelRes: Int,
     val icon: ImageVector,
+    val showInBottomBar: Boolean = true,
 ) {
     Dashboard("dashboard", R.string.nav_dashboard, Icons.Filled.Home),
     Agent("agent", R.string.nav_agent, Icons.Filled.Build),
@@ -57,6 +60,8 @@ private enum class Destination(
     Terminal("terminal", R.string.nav_terminal, Icons.Filled.PlayArrow),
     Projects("projects", R.string.nav_projects, Icons.AutoMirrored.Filled.List),
     Settings("settings", R.string.nav_settings, Icons.Filled.Settings),
+    Packages("packages", R.string.nav_packages, Icons.Filled.Build, false),
+    Git("git", R.string.nav_git, Icons.AutoMirrored.Filled.List, false),
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -92,7 +97,7 @@ fun PocketDevApp() {
         },
         bottomBar = {
             NavigationBar {
-                Destination.entries.forEach { destination ->
+                Destination.entries.filter { it.showInBottomBar }.forEach { destination ->
                     NavigationBarItem(
                         selected = currentRoute == destination.route,
                         onClick = {
@@ -125,6 +130,8 @@ fun PocketDevApp() {
                     agentState = agentState,
                     agentProvisioning = agentProvisioning,
                     onInstallAgent = dashboardViewModel::installAgent,
+                    onOpenPackages = { navController.navigate(Destination.Packages.route) },
+                    onOpenGit = { navController.navigate(Destination.Git.route) },
                 )
             }
             composable(Destination.Agent.route) {
@@ -150,6 +157,12 @@ fun PocketDevApp() {
             }
             composable(Destination.Settings.route) {
                 SettingsRoute(viewModel = settingsViewModel)
+            }
+            composable(Destination.Packages.route) {
+                PackageRoute(viewModel = viewModel())
+            }
+            composable(Destination.Git.route) {
+                GitRoute(viewModel = viewModel())
             }
         }
     }

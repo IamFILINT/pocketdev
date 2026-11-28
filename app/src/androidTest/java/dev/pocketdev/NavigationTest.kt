@@ -1,6 +1,7 @@
 package dev.pocketdev
 
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -53,6 +54,22 @@ class NavigationTest {
 
         composeRule.onNodeWithText("Open a text file from Files").assertIsDisplayed()
         composeRule.onNodeWithText("Save").fetchSemanticsNode()
+    }
+
+    @Test
+    fun dashboardToPackages() {
+        composeRule.onNode(hasTestTag("dashboard_packages")).performScrollTo().performClick()
+
+        composeRule.onNode(hasTestTag("packages_screen")).assertIsDisplayed()
+        composeRule.onNodeWithText("Search packages").fetchSemanticsNode()
+    }
+
+    @Test
+    fun dashboardToGit() {
+        composeRule.onNode(hasTestTag("dashboard_git")).performScrollTo().performClick()
+
+        composeRule.onNode(hasTestTag("git_screen")).assertIsDisplayed()
+        composeRule.onNodeWithText("Init repository").fetchSemanticsNode()
     }
 
     @Test

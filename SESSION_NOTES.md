@@ -587,3 +587,49 @@
   first failed in `EditorViewModelTest.unreadableDraftIsReportedAndRawBytesAreRetained`
   on a 10-second condition timeout; `gh run rerun 46150280877 --failed` passed API 29
   (`140996717197`) and API 36 (`140996716074`) with no code or test changes.
+- Follow-up docs commit `664395fd09767fe1dce07a3924f782e2ac5728b4` recorded the rerun
+  evidence. Final CI on that `main` head was green: `verify` `46151265690`,
+  `android-emulator` `46151265689`, and `native-runtime-ci` `46151265683`.
+
+## Session 22 — 2026-11-28
+
+### Milestone 8 implementation start
+- User approved Milestone 8 with an explicit request for a 1–2 line explanation and
+  percent-work-remaining update at every phase.
+- Created branch `feat/m8-package-manager-git` from `main` at `664395f`; no merge was
+  performed and no local Gradle/SDK/emulator build or test was run.
+- Phase audit mapped the insertion points: `PocketDevApp.kt`, `DashboardScreen.kt`,
+  `AppContainer.kt`, `RuntimeController.kt`, and `ProcessLauncher.kt`.
+- Added pure `:core` seams: `CommandExecutor`/`CommandResult`, `PackageOperations` +
+  `TermuxPackageClient`, `GitOperations` + `GitClient`, strict validators, package/Git
+  output parsers, and JVM tests.
+- Added `RuntimeCommandExecutor` in `:runtime`, exposed `RuntimeController.processLauncher()`,
+  and wired both clients through `AppContainer` with JVM tests.
+- Added package-manager and Git Compose screens/ViewModels backed by fakeable operations,
+  dashboard shortcuts, hidden navigation routes, strings, ViewModel tests, and
+  dashboard-to-screen navigation tests.
+- Added `docs/MILESTONE_8.md` and reconciled `README.md`, `IMPLEMENTATION_ROADMAP.md`,
+  `ARCHITECTURE.md`, `RISK_REGISTER.md`, `TESTING.md`, `TEST_COVERAGE.md`, and
+  `TEST_AUDIT.md`. CI statuses are marked pending until workflows actually pass.
+- Honest limits: no clone/credentials/merge UI, no automatic package refresh, no shell
+  argv strings, Git commit-all uses explicit `git add -A` confirmation, and real ARM64
+  `pkg`/`git` execution remains unverified under R1/R13/R28.
+
+### Milestone 8 CI closeout
+- CI caught and fixes resolved three compile issues: interface default arguments in
+  `GitClient.diff`, `Sequence` vs `List` parser return types, a `RuntimeProcessLauncher`
+  adapter in `RuntimeController.processLauncher()`, and a cross-module smart cast in
+  `GitScreen`. Fix commits: `733dce0`, `5b632d1`, and `4c998bc`.
+- PR #42 branch-head checks are all green at `4c998bc`: `verify` `46159185536`,
+  `android-emulator` `46159185591` (API 29 and API 36), and `native-runtime-ci`
+  `46159185502`. Push-head checks also passed (`46159181231`, `46159181168`,
+  `46159181215`).
+- Final evidence was recorded in the milestone, roadmap, architecture, risk, testing,
+  coverage, audit, and README docs. No merge was performed; explicit user approval is
+  still required.
+- Docs-only commit `54a063c` triggered fresh checks. Push-head runs passed (`verify`
+  `46160009812`, `android-emulator` `46160009810`, `native-runtime-ci` `46160009781`).
+  PR-head API 29 first failed from a pre-existing `EditorInputUiTest` OOM flake;
+  `gh run rerun 46160015024 --failed` passed API 29 and API 36. Final PR evidence:
+  `verify` `46160015000`, `android-emulator` `46160015024`, and `native-runtime-ci`
+  `46160015006`.

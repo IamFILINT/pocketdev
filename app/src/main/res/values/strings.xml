@@ -10,6 +10,8 @@
     <string name="nav_files">Files</string>
     <string name="nav_terminal">Terminal</string>
     <string name="nav_editor">Editor</string>
+    <string name="nav_packages">Packages</string>
+    <string name="nav_git">Git</string>
 
     <!-- Dashboard -->
     <string name="dashboard_title">PocketDev</string>
@@ -69,6 +71,9 @@
     <string name="dashboard_runtime_updating">Updating…</string>
     <string name="dashboard_runtime_ready">Ready (%1$s)</string>
     <string name="dashboard_runtime_failed">Failed at %1$s: %2$s</string>
+    <string name="dashboard_tools_title">Developer tools</string>
+    <string name="dashboard_packages_action">Packages</string>
+    <string name="dashboard_git_action">Git</string>
 
     <!-- Projects -->
     <string name="projects_title">Projects</string>
