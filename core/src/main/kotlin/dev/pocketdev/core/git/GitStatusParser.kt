@@ -13,6 +13,7 @@ object GitStatusParser {
                     .substringAfterLast(" -> ")
                 if (path.isEmpty()) null else GitStatusEntry(code = code, path = path)
             }
+            .toList()
 
     fun parseBranches(output: String, current: String?): List<GitBranch> =
         output.lineSequence()
@@ -21,4 +22,5 @@ object GitStatusParser {
             .distinct()
             .sorted()
             .map { GitBranch(name = it, current = it == current) }
+            .toList()
 }

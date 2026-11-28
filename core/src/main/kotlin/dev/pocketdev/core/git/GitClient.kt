@@ -33,7 +33,7 @@ class GitClient(
         return GitStatusParser.parseBranches(result.stdout, current)
     }
 
-    override fun diff(relativePath: String? = null): GitDiff {
+    override fun diff(relativePath: String?): GitDiff {
         val args = mutableListOf("diff", "--no-ext-diff", "--unified=3")
         val safePath = relativePath?.trim()?.takeIf { it.isNotEmpty() }
         if (safePath != null) {
@@ -48,6 +48,8 @@ class GitClient(
             truncated = text.length > MAX_DIFF_CHARS,
         )
     }
+
+    fun diff(): GitDiff = diff(null)
 
     override fun init(): GitActionResult = action("init")
 

@@ -21,4 +21,5 @@ object PackageOutputParser {
             }
             .distinctBy { it.name }
             .sortedBy { it.name }
+            .toList()
 }
