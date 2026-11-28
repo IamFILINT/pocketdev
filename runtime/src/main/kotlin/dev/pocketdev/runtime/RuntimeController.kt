@@ -91,7 +91,7 @@ class RuntimeController(context: Context) {
     /** Starts [program] (absolute path inside `$PREFIX`) through `/system/bin/linker64`. */
     fun launch(program: File, vararg args: String): Process = launcher().exec(program, *args)
 
-    fun processLauncher(): ProcessLauncher = launcher()
+    fun processLauncher(): ProcessLauncher = RuntimeProcessLauncher(launcher())
 
     fun launchPlan(program: File, vararg args: String, workingDir: File): RuntimeLaunchPlan =
         launcher().plan(program, *args, workingDir = workingDir)
