@@ -79,6 +79,10 @@ directly.
 ## Evidence
 
 Implementation is on branch `feat/m8-package-manager-git` behind PR #42. All required
-checks passed on branch head `4c998bc`: `verify` `46159185536`, `android-emulator`
-`46159185591` (API 29 + 36), and `native-runtime-ci` `46159185502`. No merge was
-performed without explicit user approval. Physical ARM64 execution remains the accepted R1 gap.
+checks passed on implementation head `4c998bc`: `verify` `46159185536`,
+`android-emulator` `46159185591` (API 29 + 36), and `native-runtime-ci` `46159185502`.
+Post-implementation docs push `54a063c` also passed all required checks after one
+transient `EditorInputUiTest` API 29 OOM rerun: `verify` `46160015000`,
+`android-emulator` `46160015024` (API 29 + 36), and `native-runtime-ci` `46160015006`.
+No merge was performed without explicit user approval. Physical ARM64 execution remains
+the accepted R1 gap.

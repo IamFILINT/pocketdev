@@ -122,4 +122,4 @@ Gaps kept explicit rather than papered over:
 - `git add -A` stage-all semantics remain a documented UX limitation (R30); the commit
   action requires explicit confirmation and never runs in the background.
 - Coverage statuses in `docs/TEST_COVERAGE.md` are `Verified (PR #42)` only after all
-  required workflows passed on branch head `4c998bc`; no real-device `pkg`/`git` claim is made.
+  required workflows passed on implementation head `4c998bc`; no real-device `pkg`/`git` claim is made.

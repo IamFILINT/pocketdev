@@ -114,8 +114,8 @@ Maintained per the mandatory testing policy ([section 10](TESTING_POLICY.md#10-t
 
 | Artifact | Expected | Test type | Location | Workflow | Status |
 | --- | --- | --- | --- | --- | --- |
-| OpenCode Bionic opencode (aarch64) | size, SHA-256, ELF64 AArch64 | static | `native-runtime-ci.yml` | native-runtime-ci | Verified (PR #42, run 46159185502) |
-| Termux bootstrap-aarch64.zip | size, SHA-256, zip integrity | static | `native-runtime-ci.yml` | native-runtime-ci | Verified (PR #42, run 46159185502) |
+| OpenCode Bionic opencode (aarch64) | size, SHA-256, ELF64 AArch64 | static | `native-runtime-ci.yml` | native-runtime-ci | Verified (PR #42, run 46160015006) |
+| Termux bootstrap-aarch64.zip | size, SHA-256, zip integrity | static | `native-runtime-ci.yml` | native-runtime-ci | Verified (PR #42, run 46160015006) |
 
 ## Known unverified (honest)
 

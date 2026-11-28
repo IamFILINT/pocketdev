@@ -627,3 +627,9 @@
 - Final evidence was recorded in the milestone, roadmap, architecture, risk, testing,
   coverage, audit, and README docs. No merge was performed; explicit user approval is
   still required.
+- Docs-only commit `54a063c` triggered fresh checks. Push-head runs passed (`verify`
+  `46160009812`, `android-emulator` `46160009810`, `native-runtime-ci` `46160009781`).
+  PR-head API 29 first failed from a pre-existing `EditorInputUiTest` OOM flake;
+  `gh run rerun 46160015024 --failed` passed API 29 and API 36. Final PR evidence:
+  `verify` `46160015000`, `android-emulator` `46160015024`, and `native-runtime-ci`
+  `46160015006`.
