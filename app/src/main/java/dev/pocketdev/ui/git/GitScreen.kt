@@ -214,8 +214,9 @@ private fun RepositorySummary(status: GitRepositoryStatus) {
                 if (status.isRepository) "Branch: ${status.branch ?: "detached HEAD"}" else "Not a Git repository",
                 style = MaterialTheme.typography.bodyMedium,
             )
-            if (!status.error.isNullOrBlank()) {
-                Text(status.error, style = MaterialTheme.typography.bodySmall)
+            val error = status.error
+            if (!error.isNullOrBlank()) {
+                Text(error, style = MaterialTheme.typography.bodySmall)
             }
         }
     }
