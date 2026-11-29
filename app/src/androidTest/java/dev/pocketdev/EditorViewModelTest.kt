@@ -699,8 +699,8 @@ class EditorViewModelTest {
         private val raw = ConcurrentHashMap<String, String>()
 
         override suspend fun save(draft: EditorDraft) {
-            drafts[draft.documentId.key] = draft
             raw[draft.documentId.key] = EditorDraftStore.serialize(draft)
+            drafts[draft.documentId.key] = draft
         }
 
         override suspend fun load(documentId: EditorDocumentId): EditorDraftRead =
@@ -711,7 +711,8 @@ class EditorViewModelTest {
             raw.remove(documentId.key)
         }
 
-        fun hasDraft(documentId: EditorDocumentId) = drafts.containsKey(documentId.key)
+        fun hasDraft(documentId: EditorDocumentId) =
+            drafts.containsKey(documentId.key) && raw.containsKey(documentId.key)
 
         fun putRaw(documentId: EditorDocumentId, text: String) {
             drafts.remove(documentId.key)
