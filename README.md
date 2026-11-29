@@ -7,11 +7,11 @@ version-control real software projects directly on an Android device — with a 
 terminal, an integrated Bionic runtime, a code editor, Git, package management, and an
 AI coding agent (OpenCode Bionic).
 
-> Status: Milestone 7.5 complete (PR #41, merged 2026-11-28) — the native code editor now includes stable
-> workspace-bound tabs, save-race protection, strict UTF-8/newline fidelity, safe
-> symlink-rejecting writes, conflict-safe draft recovery, language-aware formatting,
-> Unicode/IME-aware input handling, and committed performance baselines. Milestones 5
-> and 6 remain verified (AI workspace, file explorer, and real PTY terminal). An
+> Status: Milestone 8 merged (PR #42, merge commit `5f8196c`) — package manager and Git
+> tools are in place. Milestone 8.5 reliability/integrity fixes are implemented on
+> `feat/m8-5-reliability-integrity` and pending CI verification; no M9 work has started.
+> The editor retains stable workspace identity, save-race protection, strict UTF-8/newline
+> fidelity, safe writes, conflict-safe drafts, formatting, and committed baselines. An
 > end-to-end physical ARM64 run remains.
 
 [![verify](https://github.com/IamFILINT/pocketdev/actions/workflows/verify.yml/badge.svg)](https://github.com/IamFILINT/pocketdev/actions/workflows/verify.yml)
@@ -30,7 +30,8 @@ AI coding agent (OpenCode Bionic).
 | 6 — Terminal and filesystem | Done: file explorer, shared project identity, and real PTY terminal (PRs #37/#38) |
 | 7 — Code editor | Done: syntax highlighting, tabs, search/replace, undo/redo, external-change recovery (PR #40) |
 | 7.5 — Editor reliability | Done: stable tabs, safe writes, strict decoding, recovery, IME/selection, formatting, baselines (PR #41, merge `2424a4c`) |
-| 8 — Package manager and Git | Implemented; PR #42 CI green (`verify` 46160015000, `android-emulator` 46160015024, native 46160015006); merge pending approval |
+| 8 — Package manager and Git | Done: PR #42 merged at `5f8196c`; final PR CI green (`verify` 46160015000, `android-emulator` 46160015024, `native-runtime-ci` 46160015006) |
+| 8.5 — Reliability and integrity | In progress: executor timeout/output bounds, editor document identity, Git NUL status parsing, and stage-all confirmation tests implemented on `feat/m8-5-reliability-integrity`; CI pending |
 
 ## Principles
 
@@ -67,6 +68,11 @@ AI coding agent (OpenCode Bionic).
 - Editor evidence: reproducible JVM/Android baselines are committed in
   [`docs/PERFORMANCE_BASELINE.md`](docs/PERFORMANCE_BASELINE.md); no performance
   threshold is asserted and no file-size limit was reduced to hide slowness.
+- Package/Git commands: bounded, concurrently drained one-shot process output with a
+  deterministic timeout result; Git status uses NUL-delimited porcelain v1 records so
+  spaces, quotes, and rename targets survive parsing.
+- Editor identity: tabs, buffers, drafts, saves, and external-change checks are keyed by
+  document identity, so the same relative path in two workspaces stays independent.
 
 See [`docs/OPENCODE_BIONIC.md`](docs/OPENCODE_BIONIC.md) for the integration contract
 and [`docs/TESTING.md`](docs/TESTING.md) for exactly what CI proves (and does not).
@@ -74,7 +80,8 @@ and [`docs/TESTING.md`](docs/TESTING.md) for exactly what CI proves (and does no
 ## Status
 
 See [`docs/IMPLEMENTATION_ROADMAP.md`](docs/IMPLEMENTATION_ROADMAP.md) for the live
-roadmap, [`docs/RISK_REGISTER.md`](docs/RISK_REGISTER.md) for open risks and
+roadmap, [`docs/MILESTONE_8_5.md`](docs/MILESTONE_8_5.md) for the current M8.5 fixes and
+evidence status, [`docs/RISK_REGISTER.md`](docs/RISK_REGISTER.md) for open risks and
 `SESSION_NOTES.md` for working notes. [`docs/PROJECT_AUDIT.md`](docs/PROJECT_AUDIT.md)
 is a historical Milestone 0 snapshot. [`docs/CI_CD.md`](docs/CI_CD.md) describes the
 build/test/release pipeline.

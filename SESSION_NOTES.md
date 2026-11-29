@@ -633,3 +633,27 @@
   `gh run rerun 46160015024 --failed` passed API 29 and API 36. Final PR evidence:
   `verify` `46160015000`, `android-emulator` `46160015024`, and `native-runtime-ci`
   `46160015006`.
+
+## Session 23 — 2026-11-29
+
+### Milestone 8.5 reliability implementation
+- Created `feat/m8-5-reliability-integrity` from `origin/main` at `5f8196c` (PR #42 merge);
+  no local Gradle/SDK/emulator build or test was run.
+- Phase 1 audit confirmed four post-merge defects: timeout bypassed by blocking `readText()`,
+  unbounded/synchronously drained output, editor state keyed by bare relative path, and
+  line-oriented Git porcelain parsing; stage-all confirmation had no direct assertion.
+- Commit `eedcdf7`: `RuntimeCommandExecutor` now starts the deadline immediately, drains
+  stdout/stderr concurrently into bounded buffers, explicitly marks truncation, kills
+  gracefully then forcibly, closes/joins streams, and returns exit 124 on timeout. JVM
+  regressions cover hung output, stubborn children, stderr retention, and truncation.
+- Commit `c57df1c`: editor tabs, buffers, snapshots, selections, drafts, save mutexes,
+  pending opens, external checks, and results are keyed by `EditorDocumentId`; UI callbacks
+  use identity, and three two-workspace regressions were added.
+- Commit `ad478cf`: Git status uses `status --porcelain=v1 -z --untracked-files=all`;
+  the parser consumes NUL records and rename/copy source paths and preserves literal
+  filenames; a Compose assertion covers the `git add -A` confirmation.
+- Phase 6 documentation reconciliation updated README, architecture, roadmap, M8 evidence,
+  risk register, coverage matrix, test audit, and a new `docs/MILESTONE_8_5.md`. M8.5 rows
+  are pending CI; no PR#42 evidence was reused for new code.
+- CI, PR creation, and final M8.5 evidence remain pending. Known infrastructure flakes must
+  be rerun with `gh run rerun <run-id> --failed`; no test may be weakened.

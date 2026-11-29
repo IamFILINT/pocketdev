@@ -1,6 +1,6 @@
 # PocketDev — Test Coverage Matrix
 
-Maintained per the mandatory testing policy ([section 10](TESTING_POLICY.md#10-test-coverage-and-traceability)). Every row points at a real file and a real test. Status reflects the last verified GitHub Actions run, not intent. `Verified` = the test exists and passed in CI on the current `main` or the current PR head. `Pending` = planned/missing; see `docs/TEST_AUDIT.md`.
+Maintained per the mandatory testing policy ([section 10](TESTING_POLICY.md#10-test-coverage-and-traceability)). Every row points at a real file and a real test. Status reflects the last verified GitHub Actions run, not intent. `Verified` = the test exists and passed in CI on the current `main` or the current PR head. `Pending` = planned/missing; see `docs/TEST_AUDIT.md`. M8.5 rows are implementation-complete on `feat/m8-5-reliability-integrity`; their status remains pending until the new workflows pass, even though the same areas previously passed under PR #42.
 
 ## Core (`:core`)
 
@@ -52,8 +52,8 @@ Maintained per the mandatory testing policy ([section 10](TESTING_POLICY.md#10-t
 | HttpAgentDownloader | delegator | unit | (covered transitively by HttpBootstrapDownloaderTest) | verify | Verified |
 | TermuxPackageClient | package search/inventory/update/install/remove argv, validation, failure tail | unit | `core/.../packages/TermuxPackageClientTest.kt` | verify | Verified (PR #42) |
 | PackageOutputParser | noisy/deduplicated search output, installed-version lines | unit | `core/.../packages/PackageOutputParserTest.kt` | verify | Verified (PR #42) |
-| GitClient | status probe/branch/porcelain, branch listing, diff cap/path guard, stage-all commit argv, ref validation | unit | `core/.../git/GitClientTest.kt` | verify | Verified (PR #42) |
-| GitStatusParser | modified/untracked/rename lines, branch current marker | unit | `core/.../git/GitStatusParserTest.kt` | verify | Verified (PR #42) |
+| GitClient | status probe/branch/NUL porcelain argv, branch listing, diff cap/path guard, stage-all commit argv, ref validation | unit | `core/.../git/GitClientTest.kt` | verify | Pending M8.5 CI (was Verified PR #42) |
+| GitStatusParser | NUL records, rename/copy source paths, spaces/tabs/newlines/quotes/non-ASCII, mixed staged/unstaged, malformed records, branch current marker | unit | `core/.../git/GitStatusParserTest.kt` | verify | Pending M8.5 CI (was Verified PR #42) |
 
 ## Runtime (`:runtime`)
 
@@ -70,7 +70,7 @@ Maintained per the mandatory testing policy ([section 10](TESTING_POLICY.md#10-t
 | OpenCodeController | provision/start/stop | unit | missing (Android-bound) | - | Pending |
 | RuntimeExecutionHealthCheck | real Bionic exec | integration | missing (device-bound) | - | Pending |
 | RuntimeController (full) | provisioning orchestration | unit | missing (Android-bound) | - | Pending |
-| RuntimeCommandExecutor | injected launcher cwd/argv, output capture, missing program fail-closed, timeout path | unit | `runtime/.../command/RuntimeCommandExecutorTest.kt` | verify | Verified (PR #42) |
+| RuntimeCommandExecutor | injected launcher cwd/argv, concurrent stdout/stderr drain, bounded/truncated output, immediate deadline with open stdout, graceful/forced kill, reader failure, missing program fail-closed | unit | `runtime/.../command/RuntimeCommandExecutorTest.kt` | verify | Pending M8.5 CI (was Verified PR #42) |
 
 ## App (`:app`)
 
@@ -95,7 +95,7 @@ Maintained per the mandatory testing policy ([section 10](TESTING_POLICY.md#10-t
 | FilesViewModel async filesystem/SAF | IO-dispatcher operations, progress/cancel state, explicit failure and partial failure | instrumentation | `app/src/androidTest/.../FilesViewModelTest.kt` | android-emulator | Verified (runs 45353945512, 45353953646) |
 | FilesViewModel displayed-root stability | external project switch does not retarget active file operations | instrumentation | `app/src/androidTest/.../FilesViewModelTest.kt` | android-emulator | Verified (run 45341647148) |
 | FilesScreen + nav | Files tab renders explorer controls | instrumentation | `app/src/androidTest/.../NavigationTest.kt` | android-emulator | Verified (PR #37) |
-| EditorViewModel | stable workspace-bound tabs, late save does not clear newer dirty state, content-digest conflicts, same-size replacement conflict, clean reload, format undo step, Unicode/selection bounds, draft recovery/restore/keep/discard/unreadable/app-private storage | instrumentation | `app/src/androidTest/.../EditorViewModelTest.kt` | android-emulator | Verified (run 46076579398) |
+| EditorViewModel | stable workspace-bound tabs, late save does not clear newer dirty state, content-digest conflicts, same-size replacement conflict, clean reload, format undo step, Unicode/selection bounds, draft recovery/restore/keep/discard/unreadable/app-private storage, same relative path in two workspaces isolated for tabs/buffers/drafts/saves/external changes | instrumentation | `app/src/androidTest/.../EditorViewModelTest.kt` | android-emulator | Pending M8.5 CI (was Verified run 46076579398) |
 | EditorScreen + nav | Files → editor, syntax editor UI, line/cursor status, editor route | instrumentation | `app/src/androidTest/.../EditorUiTest.kt`, `NavigationTest.kt` | android-emulator | Verified (run 46076579398) |
 | EditorInputUiTest | IME composition survives syntax updates, Unicode/Persian input and selection bounds, 100 KiB recomposition/frame baseline records | instrumentation | `app/src/androidTest/.../EditorInputUiTest.kt` | android-emulator (API 29 and 36) | Verified (run 46076579398) |
 | TerminalSession state | exit decoding, input normalization, listener races, idempotent close, project context | unit | `app/src/test/.../terminal/TerminalSessionTest.kt` | verify | Verified (runs 45336260899, 45341646980) |
@@ -107,7 +107,7 @@ Maintained per the mandatory testing policy ([section 10](TESTING_POLICY.md#10-t
 | AppContainer | object graph | unit | missing (Context-bound) | - | Pending |
 | Compose screens | rendering | instrumentation | `app/src/androidTest/.../NavigationTest.kt` | android-emulator | Partial (navigation/Files/Terminal smoke) |
 | PackageViewModel | search results, install refresh/success, blank-query validation | instrumentation | `app/src/androidTest/.../packages/PackageViewModelTest.kt` | android-emulator | Verified (PR #42) |
-| GitViewModel | initial status/branches, diff, commit-all message trimming, checkout | instrumentation | `app/src/androidTest/.../git/GitViewModelTest.kt` | android-emulator | Verified (PR #42) |
+| GitViewModel | initial status/branches, diff, commit-all message trimming, checkout, stage-all confirmation text and confirmed action | instrumentation | `app/src/androidTest/.../git/GitViewModelTest.kt` | android-emulator | Pending M8.5 CI (was Verified PR #42) |
 | Dashboard → Packages/Git navigation | both hidden dashboard shortcuts open their routes | instrumentation | `app/src/androidTest/.../NavigationTest.kt` | android-emulator | Verified (PR #42) |
 
 ## Native payloads (static, x86_64 runner)
@@ -126,3 +126,7 @@ Maintained per the mandatory testing policy ([section 10](TESTING_POLICY.md#10-t
 - Real OpenCode env-auth handshake on ARM64 with a saved provider key — config/env and redaction contracts are proven on x86_64, not a device provider response (risk R1).
 - Custom OpenAI-compatible provider endpoints — current UI has no `package`/`baseURL` fields; only provider/model/key are covered.
 - Real `pkg`/`git` execution under the relocated ARM64 prefix — M8 tests prove argv/parsing/state/navigation with injected seams only; repository availability stays open under R13/R28.
+- M8.5 fixes are implemented but not yet CI-verified on the new branch; `Verified (PR #42)` evidence predates them.
+- Overlapping editor opens of two documents with the same relative path are not covered; editor operations remain single-flight (R32).
+- Git status output beyond the bounded per-stream cap is not fixture-tested; truncation is reported but large working trees may omit trailing paths (R33).
+- The stage-all confirmation assertion is emulator/JVM Compose evidence, not real-device evidence.
