@@ -326,7 +326,7 @@ class RuntimeCommandExecutorTest {
                     throw IOException("stderr was never drained concurrently")
                 }
                 if (offset >= data.size) return -1
-                return data[offset++].code
+                return data[offset++].toInt() and 0xFF
             }
 
             override fun read(b: ByteArray, off: Int, len: Int): Int {
@@ -350,7 +350,7 @@ class RuntimeCommandExecutorTest {
             override fun read(): Int {
                 signal()
                 if (offset >= data.size) return -1
-                return data[offset++].code
+                return data[offset++].toInt() and 0xFF
             }
 
             override fun read(b: ByteArray, off: Int, len: Int): Int {

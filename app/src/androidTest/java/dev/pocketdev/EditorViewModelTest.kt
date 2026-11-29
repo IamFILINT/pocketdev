@@ -72,6 +72,11 @@ class EditorViewModelTest {
         app.container.paths.drafts.deleteRecursively()
     }
 
+    private fun selectProject(name: String) {
+        val project = projectsViewModel.uiState.value.projects.first { it.name == name }
+        app.container.selectProject(project.id)
+    }
+
     private fun documentId(path: String): EditorDocumentId {
         val context = app.container.projectContext()
         return EditorDocumentId(
@@ -500,6 +505,7 @@ class EditorViewModelTest {
         val firstFile = File(projectRoot, "shared.txt")
         firstFile.writeText("first workspace")
         assertTrue(projectsViewModel.createProject("editor-test-b") is CreateProjectResult.Created)
+        selectProject("editor-test")
         val secondProject = projectsViewModel.uiState.value.projects.first { it.name == "editor-test-b" }
         val secondFile = File(secondProject.rootPath, "shared.txt")
         secondFile.writeText("second workspace")
@@ -559,6 +565,7 @@ class EditorViewModelTest {
         val firstFile = File(projectRoot, "draft-shared.txt")
         firstFile.writeText("first disk")
         assertTrue(projectsViewModel.createProject("editor-test-b") is CreateProjectResult.Created)
+        selectProject("editor-test")
         val secondProject = projectsViewModel.uiState.value.projects.first { it.name == "editor-test-b" }
         File(secondProject.rootPath, "draft-shared.txt").writeText("second disk")
 
@@ -608,6 +615,7 @@ class EditorViewModelTest {
         val firstFile = File(projectRoot, "external-shared.txt")
         firstFile.writeText("first disk")
         assertTrue(projectsViewModel.createProject("editor-test-b") is CreateProjectResult.Created)
+        selectProject("editor-test")
         val secondProject = projectsViewModel.uiState.value.projects.first { it.name == "editor-test-b" }
         File(secondProject.rootPath, "external-shared.txt").writeText("second disk")
 
