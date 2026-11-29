@@ -4,7 +4,7 @@
 
 **Base:** Milestone 8 (`PR #42`, merge commit `5f8196c`)
 **Branch:** `feat/m8-5-reliability-integrity`
-**Status:** implementation complete; all required PR-head checks are green on PR #43 at `df4b800`. PR merge remains pending explicit approval. No M9 work has started.
+**Status:** complete. PR #43 merged at `1bfac19`; a post-merge draft-repository test race was fixed at `93b02ab`, where all required `main` checks are green. No M9 work has started.
 
 ## Scope
 
@@ -29,6 +29,9 @@ Implementation commits:
 - `ad478cf` — `fix(git): parse NUL-delimited status and cover stage-all confirmation`
 - `e17eb52` — `docs: reconcile milestone 8.5 status and risks`
 - `df4b800` — `test: correct CI compile and project selection assumptions`
+- `c7a0794` — `docs: record M8.5 PR #43 CI evidence`
+- `1bfac19` — `Merge pull request #43 from IamFILINT/feat/m8-5-reliability-integrity`
+- `93b02ab` — `test(editor): close draft repository wait race`
 
 Code and test files:
 
@@ -65,21 +68,27 @@ No local Gradle build, Android SDK build, or emulator run was performed; CI is t
 | Android instrumentation (API 29 + 36) | `android-emulator.yml` PR-head run `46255470638` ([link](https://github.com/IamFILINT/pocketdev/actions/runs/46255470638)) | Pass (`gh run watch 46255470638 --repo IamFILINT/pocketdev --exit-status`) |
 | Native payload static checks | `native-runtime-ci.yml` PR-head run `46255470615` ([link](https://github.com/IamFILINT/pocketdev/actions/runs/46255470615)) | Pass (`gh run view 46255470615 --repo IamFILINT/pocketdev`) |
 | All PR checks | `gh pr checks https://github.com/IamFILINT/pocketdev/pull/43` | All pass on head `df4b8008a2ac6ad554da744b93adc43d72bcec76` |
+| Post-merge JVM unit tests | `verify.yml` main run `46277195127` ([link](https://github.com/IamFILINT/pocketdev/actions/runs/46277195127)) | Pass on `93b02ab` |
+| Post-merge Android instrumentation | `android-emulator.yml` main run `46277195118` ([link](https://github.com/IamFILINT/pocketdev/actions/runs/46277195118)) | Pass on `93b02ab` (API 29 + 36) |
+| Post-merge native checks | `native-runtime-ci.yml` main run `46277195208` ([link](https://github.com/IamFILINT/pocketdev/actions/runs/46277195208)) | Pass on `93b02ab` |
 
-CI exposed two real test-only defects, both fixed in `df4b800` without weakening assertions:
+CI exposed three real test-only defects, fixed in `df4b800` and `93b02ab` without weakening assertions:
 `RuntimeCommandExecutorTest` used Kotlin `Byte.code` (only valid for `Char`) in two
 custom `InputStream.read()` implementations, now replaced with `toInt() and 0xFF`; and
 three editor regressions assumed `createProject` did not auto-select the new project,
 so their first open landed in the second workspace, now corrected by reselecting
-`editor-test` before the first open. No local Gradle build, Android SDK build, emulator
-run, skipped test, or deleted test was used to obtain the green gate.
+`editor-test` before the first open; and post-merge API 36 exposed a fake-repository race
+where `hasDraft()` could observe the in-memory draft before its serialized copy existed,
+now fixed by writing the raw copy first and requiring both maps in `hasDraft()`. No local
+Gradle build, Android SDK build, emulator run, skipped test, or deleted test was used to
+obtain the green gate.
 
 ## Risk and documentation reconciliation
 
 - `docs/RISK_REGISTER.md`: R20 and R26 record identity-keyed editor state with M8.5 regressions CI-green; R29 records the executor behavior with M8.5 CI evidence; R30 keeps the open UX limitation while noting the stage-all assertion is CI-green; R31 records NUL porcelain parsing with the real-device gap; R32 and R33 document newly identified limitations.
 - `docs/TEST_COVERAGE.md`: changed rows are marked `Verified (PR #43, ...)` with the actual run IDs, rather than reusing PR #42 evidence for new code.
 - `docs/ARCHITECTURE.md`: documents the executor deadline, editor identity, and Git NUL parsing data flows plus trade-offs.
-- `docs/IMPLEMENTATION_ROADMAP.md`: M8 is marked merged; M8.5 implementation and required PR-head checks are checked/green, with PR merge still pending.
+- `docs/IMPLEMENTATION_ROADMAP.md`: M8 and M8.5 are marked merged; required PR-head and post-merge checks are checked/green.
 - `docs/MILESTONE_8.md`: M8 evidence now states the PR merge and final green checks.
 
 ## Remaining limitations and unresolved risks
@@ -89,4 +98,4 @@ run, skipped test, or deleted test was used to obtain the green gate.
 - R30: `git add -A` still stages every changed file; the confirmation is explicit but the UX limitation is open.
 - R32: editor operations remain single-flight; overlapping opens of the same relative path in two workspaces are not regression-tested.
 - R33: bounded command output can truncate an extremely large Git status working tree; truncation is explicit but trailing paths may be omitted.
-- All required M8.5 PR-head checks passed; PR #43 merge remains pending explicit approval.
+- All required M8.5 PR-head and post-merge checks passed; physical-device evidence remains the accepted limitation.

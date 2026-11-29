@@ -175,13 +175,14 @@ Physical ARM64 `pkg`/`git` execution remains the accepted R1 gap.
 - [x] `git add -A` confirmation behavior covered by a Compose assertion
 - [x] Risk register, coverage matrix, architecture, roadmap, and milestone docs updated
 - [x] PR opened and `verify`, `android-emulator`, `native-runtime-ci` green on PR head
-- [ ] Final M8.5 evidence report and PR merge
+- [x] Final M8.5 evidence report and PR merge
 
 **Specification:** [docs/MILESTONE_8_5.md](MILESTONE_8_5.md).
-**Status:** implementation and evidence complete on `feat/m8-5-reliability-integrity`
-(`eedcdf7`, `c57df1c`, `ad478cf`, `e17eb52`, `df4b800`). PR #43 checks are green at
-`df4b800`: `verify` `46255470665`, `android-emulator` `46255470638`, `native-runtime-ci`
-`46255470615`. Merge is pending explicit approval. No M9 work has started.
+**Status:** complete. PR #43 merged at `1bfac19`; PR-head checks were green at `df4b800`
+(`verify` `46255470665`, `android-emulator` `46255470638`, `native-runtime-ci`
+`46255470615`). A post-merge draft-repository test race was fixed at `93b02ab`, where
+`main` checks are green (`verify` `46277195127`, `android-emulator` `46277195118`,
+`native-runtime-ci` `46277195208`). No M9 work has started.
 
 ## Milestone 9 — Preview and development servers
 

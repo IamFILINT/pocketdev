@@ -673,6 +673,22 @@
   reports all checks passing; duplicate push-head runs also passed.
 - No local Gradle build, Android SDK build, or emulator run was performed; CI remained
   the only build/test environment.
-- Final evidence recorded in `docs/MILESTONE_8_5.md`, `IMPLEMENTATION_ROADMAP.md`,
+- Evidence recorded in `docs/MILESTONE_8_5.md`, `IMPLEMENTATION_ROADMAP.md`,
   `RISK_REGISTER.md`, `TEST_COVERAGE.md`, `TEST_AUDIT.md`, `ARCHITECTURE.md`, and
-  `README.md`. PR merge remains pending explicit approval; no M9 work has started.
+  `README.md`. PR #43 was merged after explicit approval; post-merge closeout follows.
+
+## Session 25 — 2026-11-29
+
+### Milestone 8.5 post-merge closeout and docs refresh
+- PR #43 was merged with `--merge` and branch retention; merge commit `1bfac19`.
+  Local `main` was fast-forwarded and PR state verified as `MERGED`.
+- Post-merge `verify` run `46276221076` and native run `46276221085` passed. API 29
+  passed, but API 36 in `android-emulator` run `46276221104` failed at
+  `EditorViewModelTest.keepingDiskFileDeletesConflictingDraft` because the fake draft
+  repository's `hasDraft()` could observe `drafts` before `raw` was serialized.
+- Commit `93b02ab` fixed the harness race by writing `raw` before `drafts` and making
+  `hasDraft()` require both maps. No product assertion was weakened or deleted.
+- All required `main` checks then passed at `93b02ab`: `verify` `46277195127`,
+  `android-emulator` `46277195118` (API 29 + 36), and native `46277195208`.
+- Final docs refresh records the merge, the post-merge race fix, green `main` evidence,
+  and the remaining physical-device limitations. No M9 work has started.

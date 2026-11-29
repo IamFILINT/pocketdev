@@ -7,10 +7,9 @@ version-control real software projects directly on an Android device — with a 
 terminal, an integrated Bionic runtime, a code editor, Git, package management, and an
 AI coding agent (OpenCode Bionic).
 
-> Status: Milestone 8 merged (PR #42, merge commit `5f8196c`) — package manager and Git
-> tools are in place. Milestone 8.5 reliability/integrity fixes are implemented with all
-> required PR #43 checks green on `feat/m8-5-reliability-integrity`; merge is pending
-> explicit approval. No M9 work has started.
+> Status: Milestones 8 and 8.5 are merged (`5f8196c`, `1bfac19`) — package manager, Git,
+> and reliability/integrity fixes are in place. A post-merge draft-repository test race
+> was fixed at `93b02ab`; all required `main` checks are green. No M9 work has started.
 > The editor retains stable workspace identity, save-race protection, strict UTF-8/newline
 > fidelity, safe writes, conflict-safe drafts, formatting, and committed baselines. An
 > end-to-end physical ARM64 run remains.
@@ -32,7 +31,7 @@ AI coding agent (OpenCode Bionic).
 | 7 — Code editor | Done: syntax highlighting, tabs, search/replace, undo/redo, external-change recovery (PR #40) |
 | 7.5 — Editor reliability | Done: stable tabs, safe writes, strict decoding, recovery, IME/selection, formatting, baselines (PR #41, merge `2424a4c`) |
 | 8 — Package manager and Git | Done: PR #42 merged at `5f8196c`; final PR CI green (`verify` 46160015000, `android-emulator` 46160015024, `native-runtime-ci` 46160015006) |
-| 8.5 — Reliability and integrity | Implementation and PR-head CI complete on `feat/m8-5-reliability-integrity`: `verify` 46255470665, `android-emulator` 46255470638, `native-runtime-ci` 46255470615; PR #43 merge pending |
+| 8.5 — Reliability and integrity | Done: PR #43 merged at `1bfac19`; post-merge race fix `93b02ab`; `main` CI green (`verify` 46277195127, `android-emulator` 46277195118, `native-runtime-ci` 46277195208) |
 
 ## Principles
 

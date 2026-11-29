@@ -1,8 +1,7 @@
 # PocketDev — Architecture
 
-> Status: Milestone 8 merged at `5f8196c`; Milestone 8.5 reliability/integrity fixes are
-> implemented on `feat/m8-5-reliability-integrity` with all required PR #43 checks green.
-> Merge is pending explicit approval. Domain
+> Status: Milestones 8 and 8.5 are merged (`5f8196c`, `1bfac19`); a post-merge test-race
+> fix is green at `93b02ab`. Domain
 > logic stays in `:core`; `:runtime` holds the Android-only environment, linker-hop
 > process spawn, execution health checks, OpenCode Bionic provisioning + `serve`
 > supervision, and the shared one-shot command executor. The app shell talks to both
