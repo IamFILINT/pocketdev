@@ -122,5 +122,6 @@ Gaps kept explicit rather than papered over:
 - `git add -A` stage-all semantics remain a documented UX limitation (R30); the commit
   action requires explicit confirmation and never runs in the background.
 - M8 coverage statuses in `docs/TEST_COVERAGE.md` are `Verified (PR #42)` because all
-  required workflows passed on the final PR head; M8.5 rows are marked pending until the
-  new branch has its own green runs. No real-device `pkg`/`git` claim is made.
+  required workflows passed on the final PR head; M8.5 changed rows are `Verified (PR #43)`
+  from their own green PR-head runs. PR #43 merge is pending explicit approval. No
+  real-device `pkg`/`git` claim is made.

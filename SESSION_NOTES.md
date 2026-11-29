@@ -654,6 +654,25 @@
   filenames; a Compose assertion covers the `git add -A` confirmation.
 - Phase 6 documentation reconciliation updated README, architecture, roadmap, M8 evidence,
   risk register, coverage matrix, test audit, and a new `docs/MILESTONE_8_5.md`. M8.5 rows
-  are pending CI; no PR#42 evidence was reused for new code.
-- CI, PR creation, and final M8.5 evidence remain pending. Known infrastructure flakes must
-  be rerun with `gh run rerun <run-id> --failed`; no test may be weakened.
+  were pending CI at that point; no PR#42 evidence was reused for new code.
+- PR #43 was opened. Initial PR-head `verify` run `46254286156` failed on invalid
+  `Byte.code` calls in `RuntimeCommandExecutorTest.kt` lines 329 and 353; initial
+  `android-emulator` run `46254286105` failed because `createProject` auto-selects the
+  new project, so three new editor tests opened the second workspace first; native run
+  `46254286127` passed. Both failures were real test defects, not infrastructure flakes.
+
+## Session 24 — 2026-11-29
+
+### Milestone 8.5 CI closeout
+- Commit `df4b800` fixed `RuntimeCommandExecutorTest` with `toInt() and 0xFF` and
+  reselected `editor-test` after `createProject("editor-test-b")` in the three affected
+  `EditorViewModelTest` cases. No assertion was skipped, weakened, or deleted.
+- PR #43 head `df4b8008a2ac6ad554da744b93adc43d72bcec76` has all checks green:
+  `verify` `46255470665`, `android-emulator` `46255470638` (API 29 + 36), and
+  `native-runtime-ci` `46255470615`. `gh pr checks https://github.com/IamFILINT/pocketdev/pull/43`
+  reports all checks passing; duplicate push-head runs also passed.
+- No local Gradle build, Android SDK build, or emulator run was performed; CI remained
+  the only build/test environment.
+- Final evidence recorded in `docs/MILESTONE_8_5.md`, `IMPLEMENTATION_ROADMAP.md`,
+  `RISK_REGISTER.md`, `TEST_COVERAGE.md`, `TEST_AUDIT.md`, `ARCHITECTURE.md`, and
+  `README.md`. PR merge remains pending explicit approval; no M9 work has started.

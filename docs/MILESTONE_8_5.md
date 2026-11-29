@@ -4,7 +4,7 @@
 
 **Base:** Milestone 8 (`PR #42`, merge commit `5f8196c`)
 **Branch:** `feat/m8-5-reliability-integrity`
-**Status:** implementation complete; CI verification and PR evidence pending. No M8.5 completion is claimed until `verify`, `android-emulator`, and `native-runtime-ci` pass on the PR head. No M9 work has started.
+**Status:** implementation complete; all required PR-head checks are green on PR #43 at `df4b800`. PR merge remains pending explicit approval. No M9 work has started.
 
 ## Scope
 
@@ -27,6 +27,8 @@ Implementation commits:
 - `eedcdf7` — `fix(runtime): bound command timeout, output and stream draining`
 - `c57df1c` — `fix(editor): key editor state by document identity`
 - `ad478cf` — `fix(git): parse NUL-delimited status and cover stage-all confirmation`
+- `e17eb52` — `docs: reconcile milestone 8.5 status and risks`
+- `df4b800` — `test: correct CI compile and project selection assumptions`
 
 Code and test files:
 
@@ -57,20 +59,27 @@ Documentation reconciled in this milestone: `README.md`, `docs/ARCHITECTURE.md`,
 
 No local Gradle build, Android SDK build, or emulator run was performed; CI is the only build/test environment for this repository.
 
-| Check | Command/source | Result |
+| Check | Run | Result |
 | --- | --- | --- |
-| JVM unit tests | `verify.yml` | Pending M8.5 PR run |
-| Android instrumentation (API 29 + 36) | `android-emulator.yml` | Pending M8.5 PR run |
-| Native payload static checks | `native-runtime-ci.yml` | Pending M8.5 PR run |
+| JVM unit tests | `verify.yml` PR-head run `46255470665` ([link](https://github.com/IamFILINT/pocketdev/actions/runs/46255470665)) | Pass (`gh run watch 46255470665 --repo IamFILINT/pocketdev --exit-status`) |
+| Android instrumentation (API 29 + 36) | `android-emulator.yml` PR-head run `46255470638` ([link](https://github.com/IamFILINT/pocketdev/actions/runs/46255470638)) | Pass (`gh run watch 46255470638 --repo IamFILINT/pocketdev --exit-status`) |
+| Native payload static checks | `native-runtime-ci.yml` PR-head run `46255470615` ([link](https://github.com/IamFILINT/pocketdev/actions/runs/46255470615)) | Pass (`gh run view 46255470615 --repo IamFILINT/pocketdev`) |
+| All PR checks | `gh pr checks https://github.com/IamFILINT/pocketdev/pull/43` | All pass on head `df4b8008a2ac6ad554da744b93adc43d72bcec76` |
 
-CI links and statuses will be recorded here after the actual runs complete. Known API 29 emulator OOM/device-offline flakes must be rerun with `gh run rerun <run-id> --failed`; no test may be skipped, weakened, or deleted to obtain a green gate.
+CI exposed two real test-only defects, both fixed in `df4b800` without weakening assertions:
+`RuntimeCommandExecutorTest` used Kotlin `Byte.code` (only valid for `Char`) in two
+custom `InputStream.read()` implementations, now replaced with `toInt() and 0xFF`; and
+three editor regressions assumed `createProject` did not auto-select the new project,
+so their first open landed in the second workspace, now corrected by reselecting
+`editor-test` before the first open. No local Gradle build, Android SDK build, emulator
+run, skipped test, or deleted test was used to obtain the green gate.
 
 ## Risk and documentation reconciliation
 
-- `docs/RISK_REGISTER.md`: R20 and R26 note identity-keyed editor state with M8.5 regressions pending CI; R29 records the new executor behavior; R30 records the stage-all assertion but remains an open UX limitation; R31 records NUL porcelain parsing with the real-device gap; R32 and R33 document newly identified limitations.
-- `docs/TEST_COVERAGE.md`: changed rows are marked pending until M8.5 CI, rather than reusing PR #42 evidence for new code.
+- `docs/RISK_REGISTER.md`: R20 and R26 record identity-keyed editor state with M8.5 regressions CI-green; R29 records the executor behavior with M8.5 CI evidence; R30 keeps the open UX limitation while noting the stage-all assertion is CI-green; R31 records NUL porcelain parsing with the real-device gap; R32 and R33 document newly identified limitations.
+- `docs/TEST_COVERAGE.md`: changed rows are marked `Verified (PR #43, ...)` with the actual run IDs, rather than reusing PR #42 evidence for new code.
 - `docs/ARCHITECTURE.md`: documents the executor deadline, editor identity, and Git NUL parsing data flows plus trade-offs.
-- `docs/IMPLEMENTATION_ROADMAP.md`: M8 is marked merged; M8.5 is implementation-complete with CI unchecked.
+- `docs/IMPLEMENTATION_ROADMAP.md`: M8 is marked merged; M8.5 implementation and required PR-head checks are checked/green, with PR merge still pending.
 - `docs/MILESTONE_8.md`: M8 evidence now states the PR merge and final green checks.
 
 ## Remaining limitations and unresolved risks
@@ -80,4 +89,4 @@ CI links and statuses will be recorded here after the actual runs complete. Know
 - R30: `git add -A` still stages every changed file; the confirmation is explicit but the UX limitation is open.
 - R32: editor operations remain single-flight; overlapping opens of the same relative path in two workspaces are not regression-tested.
 - R33: bounded command output can truncate an extremely large Git status working tree; truncation is explicit but trailing paths may be omitted.
-- M8.5 implementation and new tests are not CI-verified at the time of this document update.
+- All required M8.5 PR-head checks passed; PR #43 merge remains pending explicit approval.
