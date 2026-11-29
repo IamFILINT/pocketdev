@@ -31,6 +31,7 @@ import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -260,17 +261,17 @@ class EditorViewModelTest {
         editorViewModel.open("two.txt")
         await { editorViewModel.uiState.value.activePath == "two.txt" && editorViewModel.uiState.value.tabs.size == 2 }
 
-        editorViewModel.activateTab("one.txt")
+        editorViewModel.activateTab(documentId("one.txt"))
         await { editorViewModel.uiState.value.activePath == "one.txt" }
 
         editorViewModel.onTextChanged("changed", 0.."changed".length)
-        editorViewModel.closeTab("one.txt")
+        editorViewModel.closeTab(documentId("one.txt"))
         assertEquals("one.txt", editorViewModel.uiState.value.activePath)
         assertNotNull(editorViewModel.uiState.value.error)
 
         editorViewModel.discardChanges()
         awaitIdle()
-        editorViewModel.closeTab("one.txt")
+        editorViewModel.closeTab(documentId("one.txt"))
         await { editorViewModel.uiState.value.tabs.none { tab -> tab.path == "one.txt" } }
         assertEquals("two.txt", editorViewModel.uiState.value.activePath)
     }
@@ -492,6 +493,151 @@ class EditorViewModelTest {
         }
         assertEquals("original", recovered.uiState.value.text)
         assertEquals(raw, repository.raw(id))
+    }
+
+    @Test
+    fun sameRelativePathInTwoWorkspacesCreatesIndependentTabsAndBuffers() {
+        val firstFile = File(projectRoot, "shared.txt")
+        firstFile.writeText("first workspace")
+        assertTrue(projectsViewModel.createProject("editor-test-b") is CreateProjectResult.Created)
+        val secondProject = projectsViewModel.uiState.value.projects.first { it.name == "editor-test-b" }
+        val secondFile = File(secondProject.rootPath, "shared.txt")
+        secondFile.writeText("second workspace")
+
+        editorViewModel.open("shared.txt")
+        await {
+            editorViewModel.uiState.value.activePath == "shared.txt" &&
+                editorViewModel.uiState.value.text == "first workspace"
+        }
+        val firstId = editorViewModel.uiState.value.activeDocumentId!!
+
+        app.container.selectProject(secondProject.id)
+        editorViewModel.open("shared.txt")
+        await {
+            editorViewModel.uiState.value.tabs.size == 2 &&
+                editorViewModel.uiState.value.text == "second workspace"
+        }
+        val secondId = editorViewModel.uiState.value.activeDocumentId!!
+        assertNotEquals(firstId, secondId)
+
+        editorViewModel.onTextChanged("second edit", 0.."second edit".length)
+        editorViewModel.setSelection(4..4)
+        assertEquals("second edit", editorViewModel.uiState.value.text)
+        assertEquals(4..4, editorViewModel.uiState.value.selection)
+
+        editorViewModel.activateTab(firstId)
+        await {
+            editorViewModel.uiState.value.activeDocumentId == firstId &&
+                editorViewModel.uiState.value.text == "first workspace"
+        }
+        assertEquals(0..0, editorViewModel.uiState.value.selection)
+        editorViewModel.onTextChanged("first edit", 0.."first edit".length)
+        editorViewModel.setSelection(2..2)
+        assertEquals("first edit", editorViewModel.uiState.value.text)
+
+        editorViewModel.save()
+        awaitIdle()
+        assertNull(editorViewModel.uiState.value.error)
+        assertEquals("first edit", firstFile.readText())
+        assertEquals("second workspace", secondFile.readText())
+
+        editorViewModel.activateTab(secondId)
+        await {
+            editorViewModel.uiState.value.activeDocumentId == secondId &&
+                editorViewModel.uiState.value.text == "second edit"
+        }
+        assertEquals(4..4, editorViewModel.uiState.value.selection)
+        editorViewModel.save()
+        awaitIdle()
+        assertNull(editorViewModel.uiState.value.error)
+        assertEquals("first edit", firstFile.readText())
+        assertEquals("second edit", secondFile.readText())
+    }
+
+    @Test
+    fun draftsAreIsolatedPerWorkspaceForTheSameRelativePath() {
+        val firstFile = File(projectRoot, "draft-shared.txt")
+        firstFile.writeText("first disk")
+        assertTrue(projectsViewModel.createProject("editor-test-b") is CreateProjectResult.Created)
+        val secondProject = projectsViewModel.uiState.value.projects.first { it.name == "editor-test-b" }
+        File(secondProject.rootPath, "draft-shared.txt").writeText("second disk")
+
+        val repository = InMemoryDraftRepository()
+        editorViewModel = viewModelWith(repository)
+        editorViewModel.open("draft-shared.txt")
+        await { editorViewModel.uiState.value.text == "first disk" }
+        val firstId = editorViewModel.uiState.value.activeDocumentId!!
+        editorViewModel.onTextChanged("first draft", 0.."first draft".length)
+        awaitFor(editorViewModel) { repository.hasDraft(firstId) }
+
+        app.container.selectProject(secondProject.id)
+        editorViewModel.open("draft-shared.txt")
+        await {
+            editorViewModel.uiState.value.tabs.size == 2 &&
+                editorViewModel.uiState.value.text == "second disk"
+        }
+        val secondId = editorViewModel.uiState.value.activeDocumentId!!
+        assertNotEquals(firstId, secondId)
+        assertNull(editorViewModel.uiState.value.draftRecovery)
+        assertFalse(repository.hasDraft(secondId))
+
+        editorViewModel.onTextChanged("second draft", 0.."second draft".length)
+        awaitFor(editorViewModel) { repository.hasDraft(secondId) }
+
+        val recoveredSecond = viewModelWith(repository)
+        recoveredSecond.open("draft-shared.txt")
+        awaitFor(recoveredSecond) {
+            recoveredSecond.uiState.value.text == "second draft" &&
+                recoveredSecond.uiState.value.draftRecovery?.conflict == false
+        }
+        assertEquals(secondId, recoveredSecond.uiState.value.draftRecovery!!.documentId)
+
+        val firstProjectId = projectsViewModel.uiState.value.projects.first { it.name == "editor-test" }.id
+        app.container.selectProject(firstProjectId)
+        val recoveredFirst = viewModelWith(repository)
+        recoveredFirst.open("draft-shared.txt")
+        awaitFor(recoveredFirst) {
+            recoveredFirst.uiState.value.text == "first draft" &&
+                recoveredFirst.uiState.value.draftRecovery?.conflict == false
+        }
+        assertEquals(firstId, recoveredFirst.uiState.value.draftRecovery!!.documentId)
+    }
+
+    @Test
+    fun externalChangeIsAttributedToTheOpenDocument() {
+        val firstFile = File(projectRoot, "external-shared.txt")
+        firstFile.writeText("first disk")
+        assertTrue(projectsViewModel.createProject("editor-test-b") is CreateProjectResult.Created)
+        val secondProject = projectsViewModel.uiState.value.projects.first { it.name == "editor-test-b" }
+        File(secondProject.rootPath, "external-shared.txt").writeText("second disk")
+
+        editorViewModel.open("external-shared.txt")
+        await { editorViewModel.uiState.value.text == "first disk" }
+        val firstId = editorViewModel.uiState.value.activeDocumentId!!
+        app.container.selectProject(secondProject.id)
+        editorViewModel.open("external-shared.txt")
+        await {
+            editorViewModel.uiState.value.tabs.size == 2 &&
+                editorViewModel.uiState.value.text == "second disk"
+        }
+        val secondId = editorViewModel.uiState.value.activeDocumentId!!
+
+        editorViewModel.activateTab(firstId)
+        await { editorViewModel.uiState.value.activeDocumentId == firstId }
+        editorViewModel.onTextChanged("first edit", 0.."first edit".length)
+
+        firstFile.writeText("agent changed first")
+        firstFile.setLastModified(firstFile.lastModified() + 60_000L)
+        editorViewModel.checkExternalChanges()
+        await { editorViewModel.uiState.value.externalChange != null }
+        val conflict = editorViewModel.uiState.value.externalChange!!
+        assertEquals(firstId, conflict.documentId)
+        assertEquals("external-shared.txt", conflict.path)
+
+        editorViewModel.activateTab(secondId)
+        await { editorViewModel.uiState.value.activeDocumentId == secondId }
+        assertNull(editorViewModel.uiState.value.externalChange)
+        assertEquals("second disk", editorViewModel.uiState.value.text)
     }
 
     private class InMemoryWorkspaceGateway(

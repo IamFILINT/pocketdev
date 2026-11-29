@@ -34,6 +34,7 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
 data class EditorTabState(
+    val documentId: EditorDocumentId,
     val path: String,
     val name: String,
     val language: EditorLanguage,
@@ -41,6 +42,7 @@ data class EditorTabState(
 )
 
 data class ExternalChangeState(
+    val documentId: EditorDocumentId,
     val path: String,
     val diskSignature: FileSignature,
     val dirty: Boolean,
@@ -55,7 +57,7 @@ data class DraftRecoveryState(
 
 data class EditorUiState(
     val tabs: List<EditorTabState> = emptyList(),
-    val activePath: String? = null,
+    val activeDocumentId: EditorDocumentId? = null,
     val text: String = "",
     val selection: IntRange = 0..0,
     val dirty: Boolean = false,
@@ -80,24 +82,24 @@ data class EditorUiState(
     val externalChange: ExternalChangeState? = null,
     val draftRecovery: DraftRecoveryState? = null,
     val busyLabel: String? = null,
-)
+) {
+    val activePath: String?
+        get() = activeDocumentId?.relativePath
+}
 
 private sealed interface EditorResult {
     data class Loaded(
-        val path: String,
         val documentId: EditorDocumentId,
         val snapshot: TextFileSnapshot,
         val draft: EditorDraftRead,
     ) : EditorResult
 
     data class DraftRestored(
-        val path: String,
         val documentId: EditorDocumentId,
         val draft: EditorDraft,
     ) : EditorResult
 
     data class Saved(
-        val path: String,
         val documentId: EditorDocumentId,
         val revision: Long,
         val savedText: String,
@@ -105,13 +107,11 @@ private sealed interface EditorResult {
     ) : EditorResult
 
     data class Reloaded(
-        val path: String,
         val documentId: EditorDocumentId,
         val snapshot: TextFileSnapshot,
     ) : EditorResult
 
     data class Checked(
-        val path: String,
         val documentId: EditorDocumentId,
         val snapshot: TextFileSnapshot,
     ) : EditorResult
@@ -133,12 +133,12 @@ class EditorViewModel @JvmOverloads constructor(
     private val _uiState = MutableStateFlow(EditorUiState())
     val uiState: StateFlow<EditorUiState> = _uiState.asStateFlow()
 
-    private val buffers = mutableMapOf<String, EditorBuffer>()
-    private val snapshots = mutableMapOf<String, TextFileSnapshot>()
-    private val selections = mutableMapOf<String, IntRange>()
-    private val documentIds = mutableMapOf<String, EditorDocumentId>()
-    private val draftRecoveries = mutableMapOf<String, DraftRecoveryState?>()
-    private val saveMutexes = mutableMapOf<String, Mutex>()
+    private val buffers = mutableMapOf<EditorDocumentId, EditorBuffer>()
+    private val snapshots = mutableMapOf<EditorDocumentId, TextFileSnapshot>()
+    private val selections = mutableMapOf<EditorDocumentId, IntRange>()
+    private val draftRecoveries = mutableMapOf<EditorDocumentId, DraftRecoveryState?>()
+    private val saveMutexes = mutableMapOf<EditorDocumentId, Mutex>()
+    private val openDocuments = mutableSetOf<EditorDocumentId>()
     private var operationJob: Job? = null
     private var operationGeneration = 0
     private var activeSaveCount = 0
@@ -146,25 +146,25 @@ class EditorViewModel @JvmOverloads constructor(
 
     fun open(relativePath: String) {
         if (relativePath.isBlank()) return
-        if (buffers.containsKey(relativePath)) {
-            activateTab(relativePath)
+        val documentId = currentDocumentId(relativePath)
+        if (buffers.containsKey(documentId)) {
+            activateTab(documentId)
             checkExternalChanges()
             return
         }
-        val documentId = currentDocumentId(relativePath)
-        documentIds[relativePath] = documentId
-        runTask("Open $relativePath") { readSnapshot(relativePath, documentId) }
+        if (!openDocuments.add(documentId)) return
+        runTask("Open $relativePath") { readSnapshot(documentId) }
     }
 
-    fun activateTab(path: String) {
-        if (!buffers.containsKey(path)) return
-        val selection = selections[path] ?: 0..0
+    fun activateTab(documentId: EditorDocumentId) {
+        if (!buffers.containsKey(documentId)) return
+        val selection = selections[documentId] ?: 0..0
         _uiState.update {
             it.copy(
-                activePath = path,
+                activeDocumentId = documentId,
                 selection = selection,
                 externalChange = null,
-                draftRecovery = draftRecoveries[path],
+                draftRecovery = draftRecoveries[documentId],
                 message = null,
                 error = null,
             )
@@ -172,28 +172,28 @@ class EditorViewModel @JvmOverloads constructor(
         publishActive()
     }
 
-    fun closeTab(path: String) {
-        val buffer = buffers[path]
+    fun closeTab(documentId: EditorDocumentId) {
+        val buffer = buffers[documentId]
         if (buffer?.dirty == true) {
             _uiState.update {
-                it.copy(error = "Save or discard changes before closing $path.")
+                it.copy(error = "Save or discard changes before closing ${documentId.relativePath}.")
             }
             return
         }
-        buffers.remove(path)
-        snapshots.remove(path)
-        selections.remove(path)
-        documentIds.remove(path)
-        draftRecoveries.remove(path)
-        val tabs = _uiState.value.tabs.filterNot { it.path == path }
-        val nextPath = tabs.lastOrNull()?.path
+        openDocuments.remove(documentId)
+        buffers.remove(documentId)
+        snapshots.remove(documentId)
+        selections.remove(documentId)
+        draftRecoveries.remove(documentId)
+        val tabs = _uiState.value.tabs.filterNot { it.documentId == documentId }
+        val nextDocumentId = tabs.lastOrNull()?.documentId
         _uiState.update {
             it.copy(
                 tabs = tabs,
-                activePath = nextPath,
-                selection = nextPath?.let { path -> selections[path] } ?: 0..0,
+                activeDocumentId = nextDocumentId,
+                selection = nextDocumentId?.let { id -> selections[id] } ?: 0..0,
                 externalChange = null,
-                draftRecovery = nextPath?.let { path -> draftRecoveries[path] },
+                draftRecovery = nextDocumentId?.let { id -> draftRecoveries[id] },
                 message = null,
                 error = null,
             )
@@ -202,8 +202,8 @@ class EditorViewModel @JvmOverloads constructor(
     }
 
     fun onTextChanged(newText: String, selection: IntRange) {
-        val path = _uiState.value.activePath ?: return
-        val buffer = buffers[path] ?: return
+        val documentId = _uiState.value.activeDocumentId ?: return
+        val buffer = buffers[documentId] ?: return
         if (_uiState.value.readOnly) return
         val oldText = buffer.text
         var start = 0
@@ -229,8 +229,8 @@ class EditorViewModel @JvmOverloads constructor(
 
     fun save() {
         val state = _uiState.value
-        val path = state.activePath ?: return
-        val buffer = buffers[path] ?: return
+        val documentId = state.activeDocumentId ?: return
+        val buffer = buffers[documentId] ?: return
         if (state.readOnly) {
             _uiState.update { it.copy(error = "Read-only files cannot be saved.") }
             return
@@ -243,26 +243,25 @@ class EditorViewModel @JvmOverloads constructor(
             _uiState.update { it.copy(error = "Resolve the recovered draft conflict before saving.") }
             return
         }
-        val documentId = documentIds[path] ?: currentDocumentId(path).also { documentIds[path] = it }
+        val snapshot = snapshots[documentId]
         val request = EditorSaveSnapshot(
             documentId = documentId,
             text = buffer.text,
             revision = buffer.revision,
             encoding = state.encoding,
             newlineStyle = state.newlineStyle,
-            newlineStyles = snapshots[path]?.newlineStyles ?: emptyList(),
-            expectedSignature = snapshots[path]?.signature,
+            newlineStyles = snapshot?.newlineStyles ?: emptyList(),
+            expectedSignature = snapshot?.signature,
         )
-        enqueueSave(path, documentId, request)
+        enqueueSave(documentId, request)
     }
 
     private fun enqueueSave(
-        path: String,
         documentId: EditorDocumentId,
         request: EditorSaveSnapshot,
     ) {
-        val mutex = saveMutexes.getOrPut(documentId.key) { Mutex() }
-        val label = "Save $path"
+        val mutex = saveMutexes.getOrPut(documentId) { Mutex() }
+        val label = "Save ${documentId.relativePath}"
         activeSaveCount += 1
         _uiState.update { it.copy(busyLabel = label, message = null, error = null) }
         viewModelScope.launch(mainDispatcher) {
@@ -271,7 +270,6 @@ class EditorViewModel @JvmOverloads constructor(
                     withContext(ioDispatcher) {
                         when (val result = workspaceGateway.writeTextFile(request)) {
                             is WorkspaceResult.Success -> EditorResult.Saved(
-                                path = path,
                                 documentId = documentId,
                                 revision = request.revision,
                                 savedText = request.text,
@@ -282,13 +280,13 @@ class EditorViewModel @JvmOverloads constructor(
                         }
                     }
                 }
-                if (documentIds[path] == documentId && buffers.containsKey(path)) {
+                if (documentId in openDocuments && buffers.containsKey(documentId)) {
                     applyResult(result, label)
                 }
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (error: Exception) {
-                if (documentIds[path] == documentId) {
+                if (documentId in openDocuments) {
                     _uiState.update {
                         it.copy(
                             error = error.message ?: "Editor operation failed",
@@ -308,14 +306,13 @@ class EditorViewModel @JvmOverloads constructor(
     }
 
     fun checkExternalChanges() {
-        val path = _uiState.value.activePath ?: return
-        val documentId = boundDocumentId(path)
-        runTask("Check changes") { readSnapshot(path, documentId, forCheck = true) }
+        val documentId = _uiState.value.activeDocumentId ?: return
+        runTask("Check changes") { readSnapshot(documentId, forCheck = true) }
     }
 
     fun discardChanges() {
-        val path = _uiState.value.activePath
-        if (path != null) deleteDraft(path)
+        val documentId = _uiState.value.activeDocumentId
+        if (documentId != null) deleteDraft(documentId)
         reloadFromDisk()
     }
 
@@ -324,7 +321,6 @@ class EditorViewModel @JvmOverloads constructor(
         runTask("Restore draft") {
             when (val result = draftRepository.load(recovery.documentId)) {
                 is EditorDraftRead.Usable -> EditorResult.DraftRestored(
-                    path = recovery.path,
                     documentId = recovery.documentId,
                     draft = result.draft,
                 )
@@ -338,42 +334,42 @@ class EditorViewModel @JvmOverloads constructor(
 
     fun keepDiskDraft() {
         val recovery = _uiState.value.draftRecovery ?: return
-        deleteDraft(recovery.path)
+        deleteDraft(recovery.documentId)
         reloadFromDisk()
     }
 
     fun reloadFromDisk() {
-        val path = _uiState.value.activePath ?: return
-        val documentId = boundDocumentId(path)
-        runTask("Reload $path") { readSnapshot(path, documentId) }
+        val documentId = _uiState.value.activeDocumentId ?: return
+        runTask("Reload ${documentId.relativePath}") { readSnapshot(documentId) }
     }
 
     fun keepLocalChanges() {
         val conflict = _uiState.value.externalChange ?: return
-        val snapshot = snapshots[conflict.path] ?: return
-        snapshots[conflict.path] = snapshot.copy(signature = conflict.diskSignature)
+        val snapshot = snapshots[conflict.documentId] ?: return
+        snapshots[conflict.documentId] = snapshot.copy(signature = conflict.diskSignature)
         _uiState.update { it.copy(externalChange = null) }
         save()
     }
 
     fun undo() {
-        val path = _uiState.value.activePath ?: return
-        val buffer = buffers[path] ?: return
+        val documentId = _uiState.value.activeDocumentId ?: return
+        val buffer = buffers[documentId] ?: return
         if (buffer.undo()) publishActive(0..0)
     }
 
     fun redo() {
-        val path = _uiState.value.activePath ?: return
-        val buffer = buffers[path] ?: return
+        val documentId = _uiState.value.activeDocumentId ?: return
+        val buffer = buffers[documentId] ?: return
         if (buffer.redo()) publishActive(0..0)
     }
 
     fun formatActive() {
         val state = _uiState.value
-        val path = state.activePath ?: return
-        val buffer = buffers[path] ?: return
+        val documentId = state.activeDocumentId ?: return
+        val buffer = buffers[documentId] ?: return
         if (state.readOnly) return
-        val language = state.tabs.firstOrNull { it.path == path }?.language ?: EditorLanguage.PLAIN_TEXT
+        val language = state.tabs.firstOrNull { it.documentId == documentId }?.language
+            ?: EditorLanguage.PLAIN_TEXT
         if (!EditorFormatter.supportsFormatting(language)) {
             _uiState.update { it.copy(error = "No safe formatter for ${language.label}.") }
             return
@@ -382,7 +378,7 @@ class EditorViewModel @JvmOverloads constructor(
         if (formatted != buffer.text) {
             buffer.replace(0, buffer.text.length, formatted)
             publishActive(0..0)
-            _uiState.update { it.copy(message = "Formatted $path") }
+            _uiState.update { it.copy(message = "Formatted ${documentId.relativePath}") }
         }
     }
 
@@ -412,7 +408,7 @@ class EditorViewModel @JvmOverloads constructor(
 
     fun nextMatch() {
         val state = _uiState.value
-        val buffer = buffers[state.activePath ?: return] ?: return
+        val buffer = buffers[state.activeDocumentId ?: return] ?: return
         val match = TextSearch.findNext(
             text = buffer.text,
             query = state.searchQuery,
@@ -425,7 +421,7 @@ class EditorViewModel @JvmOverloads constructor(
 
     fun replaceNext() {
         val state = _uiState.value
-        val buffer = buffers[state.activePath ?: return] ?: return
+        val buffer = buffers[state.activeDocumentId ?: return] ?: return
         val match = state.matches.getOrNull(state.activeMatch) ?: state.matches.firstOrNull() ?: return
         if (buffer.replaceRange(match.start..<match.end, state.replaceText)) {
             publishActive(match.start..match.start + state.replaceText.length)
@@ -434,7 +430,7 @@ class EditorViewModel @JvmOverloads constructor(
 
     fun replaceAll() {
         val state = _uiState.value
-        val buffer = buffers[state.activePath ?: return] ?: return
+        val buffer = buffers[state.activeDocumentId ?: return] ?: return
         val (text, count) = TextSearch.replaceAll(
             text = buffer.text,
             query = state.searchQuery,
@@ -479,16 +475,14 @@ class EditorViewModel @JvmOverloads constructor(
     }
 
     private suspend fun readSnapshot(
-        path: String,
         documentId: EditorDocumentId,
         forCheck: Boolean = false,
     ): EditorResult =
         when (val result = workspaceGateway.readTextFile(documentId)) {
             is WorkspaceResult.Success -> if (forCheck) {
-                EditorResult.Checked(path, documentId, result.value)
+                EditorResult.Checked(documentId, result.value)
             } else {
                 EditorResult.Loaded(
-                    path = path,
                     documentId = documentId,
                     snapshot = result.value,
                     draft = draftRepository.load(documentId),
@@ -497,9 +491,6 @@ class EditorViewModel @JvmOverloads constructor(
             is WorkspaceResult.Failure -> EditorResult.Error(result.message)
             is WorkspaceResult.PartialFailure -> EditorResult.Error(result.message)
         }
-
-    private fun boundDocumentId(path: String): EditorDocumentId =
-        documentIds[path] ?: currentDocumentId(path).also { documentIds[path] = it }
 
     private fun currentDocumentId(path: String): EditorDocumentId {
         val selected = container.selectedProject.value
@@ -515,25 +506,22 @@ class EditorViewModel @JvmOverloads constructor(
         when (result) {
             is EditorResult.Error -> _uiState.update { it.copy(error = result.message) }
             is EditorResult.Loaded -> applyLoaded(
-                path = result.path,
                 documentId = result.documentId,
                 snapshot = result.snapshot,
                 draft = result.draft,
             )
             is EditorResult.DraftRestored -> applyRestoredDraft(
-                path = result.path,
                 documentId = result.documentId,
                 draft = result.draft,
             )
             is EditorResult.Saved -> applySaved(
-                path = result.path,
                 documentId = result.documentId,
                 revision = result.revision,
                 savedText = result.savedText,
                 signature = result.signature,
             )
-            is EditorResult.Reloaded -> applyReloaded(result.path, result.documentId, result.snapshot)
-            is EditorResult.Checked -> applyChecked(result.path, result.documentId, result.snapshot)
+            is EditorResult.Reloaded -> applyReloaded(result.documentId, result.snapshot)
+            is EditorResult.Checked -> applyChecked(result.documentId, result.snapshot)
         }
         if (result !is EditorResult.Error) {
             _uiState.update { it.copy(message = "$label complete") }
@@ -541,26 +529,27 @@ class EditorViewModel @JvmOverloads constructor(
     }
 
     private fun applyLoaded(
-        path: String,
         documentId: EditorDocumentId,
         snapshot: TextFileSnapshot,
         draft: EditorDraftRead,
     ) {
-        if (documentIds[path] != documentId) return
+        if (documentId !in openDocuments) return
+        val path = documentId.relativePath
         val tab = EditorTabState(
+            documentId = documentId,
             path = path,
             name = path.substringAfterLast('/').ifBlank { path },
             language = EditorLanguage.fromPath(path),
             readOnly = snapshot.truncated,
         )
-        buffers[path] = EditorBuffer(snapshot.text)
-        snapshots[path] = snapshot
-        selections[path] = 0..0
-        draftRecoveries.remove(path)
+        buffers[documentId] = EditorBuffer(snapshot.text)
+        snapshots[documentId] = snapshot
+        selections[documentId] = 0..0
+        draftRecoveries.remove(documentId)
         _uiState.update { state ->
             state.copy(
-                tabs = state.tabs.filterNot { it.path == path } + tab,
-                activePath = path,
+                tabs = state.tabs.filterNot { it.documentId == documentId } + tab,
+                activeDocumentId = documentId,
                 selection = 0..0,
                 externalChange = null,
                 draftRecovery = null,
@@ -574,23 +563,23 @@ class EditorViewModel @JvmOverloads constructor(
                 }
                 publishActive()
             }
-            is EditorDraftRead.Usable -> applyDraftOnLoad(path, snapshot, draft.draft)
+            is EditorDraftRead.Usable -> applyDraftOnLoad(documentId, snapshot, draft.draft)
         }
     }
 
     private fun applyDraftOnLoad(
-        path: String,
+        documentId: EditorDocumentId,
         snapshot: TextFileSnapshot,
         draft: EditorDraft,
     ) {
         if (!sameBaseline(draft.baselineSignature, snapshot.signature)) {
             val recovery = DraftRecoveryState(
-                path = path,
-                documentId = draft.documentId,
+                path = documentId.relativePath,
+                documentId = documentId,
                 updatedAtEpochMs = draft.updatedAtEpochMs,
                 conflict = true,
             )
-            draftRecoveries[path] = recovery
+            draftRecoveries[documentId] = recovery
             _uiState.update {
                 it.copy(
                     draftRecovery = recovery,
@@ -602,11 +591,11 @@ class EditorViewModel @JvmOverloads constructor(
             return
         }
         if (draft.text == snapshot.text) {
-            deleteDraft(path)
+            deleteDraft(documentId)
             publishActive()
             return
         }
-        val buffer = buffers[path] ?: return
+        val buffer = buffers[documentId] ?: return
         buffer.restoreDraft(
             draftText = draft.text,
             baselineText = snapshot.text,
@@ -614,12 +603,12 @@ class EditorViewModel @JvmOverloads constructor(
             persistedRevision = draft.persistedRevision,
         )
         val recovery = DraftRecoveryState(
-            path = path,
-            documentId = draft.documentId,
+            path = documentId.relativePath,
+            documentId = documentId,
             updatedAtEpochMs = draft.updatedAtEpochMs,
             conflict = false,
         )
-        draftRecoveries[path] = recovery
+        draftRecoveries[documentId] = recovery
         _uiState.update {
             it.copy(draftRecovery = recovery, message = "Recovered unsaved changes from ${draft.updatedAtEpochMs}.")
         }
@@ -631,105 +620,107 @@ class EditorViewModel @JvmOverloads constructor(
         left.contentSha256 == right.contentSha256 && left.sizeBytes == right.sizeBytes
 
     private fun applyRestoredDraft(
-        path: String,
         documentId: EditorDocumentId,
         draft: EditorDraft,
     ) {
-        if (documentIds[path] != documentId) return
-        val buffer = buffers[path] ?: return
-        val snapshot = snapshots[path] ?: return
+        if (documentId !in openDocuments) return
+        val buffer = buffers[documentId] ?: return
+        val snapshot = snapshots[documentId] ?: return
         buffer.restoreDraft(
             draftText = draft.text,
             baselineText = snapshot.text,
             revision = draft.bufferRevision,
             persistedRevision = draft.persistedRevision,
         )
-        draftRecoveries[path] = draftRecoveries[path]?.copy(conflict = false)
+        val recovery = draftRecoveries[documentId]?.copy(conflict = false)
+        draftRecoveries[documentId] = recovery
         _uiState.update {
             it.copy(
-                draftRecovery = draftRecoveries[path],
+                draftRecovery = recovery,
                 message = "Draft restored. Save to write it to disk.",
             )
         }
         publishActive()
-        _uiState.update { it.copy(draftRecovery = draftRecoveries[path]) }
+        _uiState.update { it.copy(draftRecovery = recovery) }
     }
 
     private fun applySaved(
-        path: String,
         documentId: EditorDocumentId,
         revision: Long,
         savedText: String,
         signature: FileSignature,
     ) {
-        if (documentIds[path] != documentId) return
-        val buffer = buffers[path] ?: return
+        if (documentId !in openDocuments) return
+        val buffer = buffers[documentId] ?: return
         buffer.markSaved(revision, savedText)
-        val snapshot = snapshots[path] ?: return
-        snapshots[path] = snapshot.copy(
+        val snapshot = snapshots[documentId] ?: return
+        snapshots[documentId] = snapshot.copy(
             signature = signature,
             sizeBytes = signature.sizeBytes,
             text = savedText,
         )
-        deleteDraft(path)
-        draftRecoveries.remove(path)
+        deleteDraft(documentId)
+        draftRecoveries.remove(documentId)
         _uiState.update { it.copy(draftRecovery = null) }
         publishActive()
     }
 
     private fun applyReloaded(
-        path: String,
         documentId: EditorDocumentId,
         snapshot: TextFileSnapshot,
     ) {
-        if (documentIds[path] != documentId) return
-        buffers[path] = EditorBuffer(snapshot.text)
-        snapshots[path] = snapshot
-        selections[path] = 0..0
-        draftRecoveries.remove(path)
+        if (documentId !in openDocuments) return
+        buffers[documentId] = EditorBuffer(snapshot.text)
+        snapshots[documentId] = snapshot
+        selections[documentId] = 0..0
+        draftRecoveries.remove(documentId)
         _uiState.update {
-            it.copy(activePath = path, selection = 0..0, externalChange = null, draftRecovery = null)
+            it.copy(activeDocumentId = documentId, selection = 0..0, externalChange = null, draftRecovery = null)
         }
-        deleteDraft(path)
+        deleteDraft(documentId)
         publishActive()
     }
 
     private fun applyChecked(
-        path: String,
         documentId: EditorDocumentId,
         snapshot: TextFileSnapshot,
     ) {
-        if (documentIds[path] != documentId) return
-        val current = snapshots[path]
+        if (documentId !in openDocuments) return
+        val current = snapshots[documentId]
         if (current?.signature == snapshot.signature) return
-        val buffer = buffers[path]
+        val buffer = buffers[documentId]
         if (buffer?.dirty == true) {
             _uiState.update {
                 it.copy(
-                    externalChange = ExternalChangeState(path, snapshot.signature, true),
+                    externalChange = ExternalChangeState(
+                        documentId = documentId,
+                        path = documentId.relativePath,
+                        diskSignature = snapshot.signature,
+                        dirty = true,
+                    ),
                 )
             }
             return
         }
-        buffers[path] = EditorBuffer(snapshot.text)
-        snapshots[path] = snapshot
-        selections[path] = 0..0
-        draftRecoveries.remove(path)
+        buffers[documentId] = EditorBuffer(snapshot.text)
+        snapshots[documentId] = snapshot
+        selections[documentId] = 0..0
+        draftRecoveries.remove(documentId)
         _uiState.update {
-            it.copy(activePath = path, selection = 0..0, externalChange = null, draftRecovery = null)
+            it.copy(activeDocumentId = documentId, selection = 0..0, externalChange = null, draftRecovery = null)
         }
-        deleteDraft(path)
+        deleteDraft(documentId)
         publishActive()
     }
 
     private fun publishActive(selection: IntRange? = null) {
         val state = _uiState.value
-        val path = state.activePath ?: return
-        val buffer = buffers[path] ?: return
+        val documentId = state.activeDocumentId ?: return
+        val buffer = buffers[documentId] ?: return
         val range = selection ?: state.selection
         val safeRange = range.first.coerceIn(0, buffer.text.length)..
             range.last.coerceIn(0, buffer.text.length)
-        selections[path] = safeRange
+        selections[documentId] = safeRange
         val matches = if (state.searchQuery.isEmpty()) {
             emptyList()
         } else {
@@ -753,10 +744,10 @@ class EditorViewModel @JvmOverloads constructor(
                 text = buffer.text,
                 selection = safeRange,
                 dirty = buffer.dirty,
-                readOnly = it.tabs.firstOrNull { tab -> tab.path == path }?.readOnly ?: false,
-                truncated = snapshots[path]?.truncated ?: false,
-                encoding = snapshots[path]?.encoding ?: TextEncoding.UTF_8,
-                newlineStyle = snapshots[path]?.newlineStyle ?: NewlineStyle.LF,
+                readOnly = it.tabs.firstOrNull { tab -> tab.documentId == documentId }?.readOnly ?: false,
+                truncated = snapshots[documentId]?.truncated ?: false,
+                encoding = snapshots[documentId]?.encoding ?: TextEncoding.UTF_8,
+                newlineStyle = snapshots[documentId]?.newlineStyle ?: NewlineStyle.LF,
                 lineCount = buffer.lineStarts.size,
                 cursorLine = cursorLine,
                 cursorColumn = cursorColumn,
@@ -766,13 +757,12 @@ class EditorViewModel @JvmOverloads constructor(
                 activeMatch = activeMatch,
             )
         }
-        if (buffer.dirty && !_uiState.value.readOnly) scheduleDraftSave(path)
+        if (buffer.dirty && !_uiState.value.readOnly) scheduleDraftSave(documentId)
     }
 
-    private fun scheduleDraftSave(path: String) {
-        val documentId = documentIds[path] ?: return
-        val snapshot = snapshots[path] ?: return
-        val buffer = buffers[path] ?: return
+    private fun scheduleDraftSave(documentId: EditorDocumentId) {
+        val snapshot = snapshots[documentId] ?: return
+        val buffer = buffers[documentId] ?: return
         val draft = EditorDraft(
             schemaVersion = EditorDraftStore.SCHEMA_VERSION,
             documentId = documentId,
@@ -788,7 +778,7 @@ class EditorViewModel @JvmOverloads constructor(
         draftJob?.cancel()
         draftJob = viewModelScope.launch(mainDispatcher) {
             delay(DRAFT_DEBOUNCE_MS)
-            if (documentIds[path] != documentId || buffers[path] !== buffer || !buffer.dirty) {
+            if (documentId !in openDocuments || buffers[documentId] !== buffer || !buffer.dirty) {
                 return@launch
             }
             try {
@@ -803,8 +793,7 @@ class EditorViewModel @JvmOverloads constructor(
         }
     }
 
-    private fun deleteDraft(path: String) {
-        val documentId = documentIds[path] ?: return
+    private fun deleteDraft(documentId: EditorDocumentId) {
         val pending = draftJob
         pending?.cancel()
         viewModelScope.launch(ioDispatcher) {
