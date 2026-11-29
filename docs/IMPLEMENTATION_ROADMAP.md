@@ -160,14 +160,28 @@ completed successfully after rerunning the failed API 36 job: `verify` `46150280
 - [x] Milestone specification and honest risk/test documentation
 
 **Specification:** [docs/MILESTONE_8.md](MILESTONE_8.md).  
-**Status:** PR #42 is open on `feat/m8-package-manager-git` with all required checks
-green on implementation head `4c998bc`: `verify` `46159185536`, `android-emulator`
-`46159185591` (API 29 + 36), and `native-runtime-ci` `46159185502`. Push-head evidence
-is also green: `verify` `46159181231`, `android-emulator` `46159181168`, and
-`native-runtime-ci` `46159181215`. Post-implementation docs push `54a063c` passed with
-`verify` `46160015000`, `android-emulator` `46160015024`, and `native-runtime-ci`
-`46160015006` after one transient API 29 `EditorInputUiTest` OOM rerun. No merge occurs
-without explicit user approval. Physical ARM64 `pkg`/`git` execution remains the accepted R1 gap.
+**Status:** PR #42 merged into `main` at `5f8196c`. Final PR-head checks were green:
+`verify` `46160015000`, `android-emulator` `46160015024` (API 29 + 36, after one
+transient API 29 `EditorInputUiTest` OOM rerun), and `native-runtime-ci` `46160015006`.
+Physical ARM64 `pkg`/`git` execution remains the accepted R1 gap.
+
+## Milestone 8.5 — Reliability, integrity and documentation reconciliation
+
+- [x] Bounded, concurrently drained one-shot command output with an enforced deadline
+- [x] Deterministic timeout result, graceful kill then forced kill, stream cleanup
+- [x] Editor tabs/buffers/drafts/saves/external checks keyed by `EditorDocumentId`
+- [x] Same relative path in two workspaces proven independent by instrumentation tests
+- [x] Git status uses NUL-delimited porcelain v1 and consumes rename/copy source records
+- [x] `git add -A` confirmation behavior covered by a Compose assertion
+- [x] Risk register, coverage matrix, architecture, roadmap, and milestone docs updated
+- [x] PR opened and `verify`, `android-emulator`, `native-runtime-ci` green on PR head
+- [ ] Final M8.5 evidence report and PR merge
+
+**Specification:** [docs/MILESTONE_8_5.md](MILESTONE_8_5.md).
+**Status:** implementation and evidence complete on `feat/m8-5-reliability-integrity`
+(`eedcdf7`, `c57df1c`, `ad478cf`, `e17eb52`, `df4b800`). PR #43 checks are green at
+`df4b800`: `verify` `46255470665`, `android-emulator` `46255470638`, `native-runtime-ci`
+`46255470615`. Merge is pending explicit approval. No M9 work has started.
 
 ## Milestone 9 — Preview and development servers
 

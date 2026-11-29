@@ -1,10 +1,12 @@
 # PocketDev — Architecture
 
-> Status: Milestone 7.5 (editor reliability) complete; Milestone 8 implemented on
-> `feat/m8-package-manager-git` with PR #42 CI green and merge pending approval. Domain logic stays in `:core`;
-> `:runtime` holds the Android-only environment, linker-hop process spawn, execution
-> health checks, OpenCode Bionic provisioning + `serve` supervision, and the shared
-> one-shot command executor. The app shell talks to both through small controller APIs.
+> Status: Milestone 8 merged at `5f8196c`; Milestone 8.5 reliability/integrity fixes are
+> implemented on `feat/m8-5-reliability-integrity` with all required PR #43 checks green.
+> Merge is pending explicit approval. Domain
+> logic stays in `:core`; `:runtime` holds the Android-only environment, linker-hop
+> process spawn, execution health checks, OpenCode Bionic provisioning + `serve`
+> supervision, and the shared one-shot command executor. The app shell talks to both
+> through small controller APIs.
 
 ## Module layout
 
@@ -137,6 +139,33 @@ screens never construct argv. Git is bound to the selected project root at clien
 creation time, matching the shared project identity used by Files, Editor, Agent, and
 Terminal.
 
+## Data flow (Milestone 8.5 — reliability and integrity)
+
+```
+RuntimeCommandExecutor
+  ├── deadline starts immediately after ProcessLauncher.launch()
+  ├── stdout/stderr drained on concurrent daemon threads into BoundedOutput
+  │     └── per-stream character cap; explicit truncation marker on overflow
+  └── timeout -> destroy() -> bounded wait -> destroyForcibly() -> bounded wait
+        -> exit 124 + captured stderr + timeout message; streams closed/joined
+
+EditorViewModel
+  └── every document-scoped map keyed by EditorDocumentId(workspaceId, rootPath, relativePath)
+        ├── tabs, buffers, snapshots, selections, drafts, save mutexes, pending opens
+        └── external-change and save results carry documentId, not a bare path
+
+GitClient.status
+  └── git status --porcelain=v1 -z --untracked-files=all
+        └── GitStatusParser splits NUL records and consumes rename/copy source records
+```
+
+The executor never blocks timeout accounting on EOF, so a process that holds stdout open
+cannot outlive its deadline. Editor state for `/projects/a/src/main.kt` and
+`/projects/b/src/main.kt` cannot alias just because the relative path matches. Git paths
+are parsed as literal NUL-terminated bytes rather than line-oriented, quoted text, so
+spaces, tabs, newlines, quotes, non-ASCII names, and rename targets remain intact. These
+fixes are implementation-complete; CI evidence is tracked in `docs/MILESTONE_8_5.md`.
+
 ## Key decisions
 
 1. **Kotlin + Jetpack Compose.** No existing codebase constraint existed (fresh
@@ -182,6 +211,12 @@ Terminal.
     touches `ProcessLauncher`. There is no shell string, no implicit `latest`, no
     auto-refresh, and no credential/clone path. Git commit-all is explicit about
     staging every change before the user confirms.
+13. **M8.5 keeps reliability fixes local and testable.** Timeout/output bounds live in
+    the executor, document identity lives in `EditorDocumentId`, and porcelain `-z`
+    parsing lives in pure `:core`; no dependency, UI redesign, or new product capability
+    was added. Trade-offs: captured output is capped, `openDocuments` remains a set of
+    identity keys while editor operations stay single-flight, and Git status remains
+    subject to the executor's output cap on extremely large working trees.
 
 ## Security boundaries
 
@@ -207,5 +242,9 @@ Terminal.
 - Diff paths reuse `PathSafety.isSafeRelativePath`; absolute paths and `..` are rejected.
 - Diff output is capped and marked truncated so a large repository change cannot flood
   UI state.
+- One-shot output is bounded per stream and drained concurrently; timeout accounting is
+  independent of EOF and ends in a deterministic exit-124 result.
+- Git status is parsed from NUL-delimited porcelain v1 records, so filenames are not
+  interpreted as line-oriented or shell-quoted text.
 - Git commits require explicit confirmation because `add -A` stages every changed file
   in the selected project; no interactive rebase/merge/credential path exists.

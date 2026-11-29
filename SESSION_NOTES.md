@@ -633,3 +633,46 @@
   `gh run rerun 46160015024 --failed` passed API 29 and API 36. Final PR evidence:
   `verify` `46160015000`, `android-emulator` `46160015024`, and `native-runtime-ci`
   `46160015006`.
+
+## Session 23 — 2026-11-29
+
+### Milestone 8.5 reliability implementation
+- Created `feat/m8-5-reliability-integrity` from `origin/main` at `5f8196c` (PR #42 merge);
+  no local Gradle/SDK/emulator build or test was run.
+- Phase 1 audit confirmed four post-merge defects: timeout bypassed by blocking `readText()`,
+  unbounded/synchronously drained output, editor state keyed by bare relative path, and
+  line-oriented Git porcelain parsing; stage-all confirmation had no direct assertion.
+- Commit `eedcdf7`: `RuntimeCommandExecutor` now starts the deadline immediately, drains
+  stdout/stderr concurrently into bounded buffers, explicitly marks truncation, kills
+  gracefully then forcibly, closes/joins streams, and returns exit 124 on timeout. JVM
+  regressions cover hung output, stubborn children, stderr retention, and truncation.
+- Commit `c57df1c`: editor tabs, buffers, snapshots, selections, drafts, save mutexes,
+  pending opens, external checks, and results are keyed by `EditorDocumentId`; UI callbacks
+  use identity, and three two-workspace regressions were added.
+- Commit `ad478cf`: Git status uses `status --porcelain=v1 -z --untracked-files=all`;
+  the parser consumes NUL records and rename/copy source paths and preserves literal
+  filenames; a Compose assertion covers the `git add -A` confirmation.
+- Phase 6 documentation reconciliation updated README, architecture, roadmap, M8 evidence,
+  risk register, coverage matrix, test audit, and a new `docs/MILESTONE_8_5.md`. M8.5 rows
+  were pending CI at that point; no PR#42 evidence was reused for new code.
+- PR #43 was opened. Initial PR-head `verify` run `46254286156` failed on invalid
+  `Byte.code` calls in `RuntimeCommandExecutorTest.kt` lines 329 and 353; initial
+  `android-emulator` run `46254286105` failed because `createProject` auto-selects the
+  new project, so three new editor tests opened the second workspace first; native run
+  `46254286127` passed. Both failures were real test defects, not infrastructure flakes.
+
+## Session 24 — 2026-11-29
+
+### Milestone 8.5 CI closeout
+- Commit `df4b800` fixed `RuntimeCommandExecutorTest` with `toInt() and 0xFF` and
+  reselected `editor-test` after `createProject("editor-test-b")` in the three affected
+  `EditorViewModelTest` cases. No assertion was skipped, weakened, or deleted.
+- PR #43 head `df4b8008a2ac6ad554da744b93adc43d72bcec76` has all checks green:
+  `verify` `46255470665`, `android-emulator` `46255470638` (API 29 + 36), and
+  `native-runtime-ci` `46255470615`. `gh pr checks https://github.com/IamFILINT/pocketdev/pull/43`
+  reports all checks passing; duplicate push-head runs also passed.
+- No local Gradle build, Android SDK build, or emulator run was performed; CI remained
+  the only build/test environment.
+- Final evidence recorded in `docs/MILESTONE_8_5.md`, `IMPLEMENTATION_ROADMAP.md`,
+  `RISK_REGISTER.md`, `TEST_COVERAGE.md`, `TEST_AUDIT.md`, `ARCHITECTURE.md`, and
+  `README.md`. PR merge remains pending explicit approval; no M9 work has started.

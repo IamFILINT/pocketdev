@@ -17,7 +17,7 @@ class GitClient(
         }
         val current = run("rev-parse", "--abbrev-ref", "HEAD")
         val branch = current.stdout.trim().takeIf { it.isNotEmpty() && it != "HEAD" }
-        val status = run("status", "--porcelain=v1", "--untracked-files=all")
+        val status = run("status", "--porcelain=v1", "-z", "--untracked-files=all")
         if (!status.succeeded) {
             return GitRepositoryStatus(true, branch, emptyList(), status.tail())
         }

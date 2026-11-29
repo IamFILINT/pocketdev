@@ -12,6 +12,7 @@ import androidx.compose.ui.test.performTextInputSelection
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.TextFieldValue
+import dev.pocketdev.core.editor.EditorDocumentId
 import dev.pocketdev.core.editor.EditorLanguage
 import dev.pocketdev.ui.editor.EditorScreen
 import dev.pocketdev.ui.editor.EditorTabState
@@ -58,11 +59,16 @@ class EditorInputUiTest {
         }
     }
 
-    private fun editorState(text: String = "val a = 1") = EditorUiState(
-        tabs = listOf(EditorTabState("main.kt", "main.kt", EditorLanguage.KOTLIN, false)),
-        activePath = "main.kt",
-        text = text,
-    )
+    private fun editorState(text: String = "val a = 1"): EditorUiState {
+        val documentId = EditorDocumentId("workspace", "/pocketdev/projects/editor-test", "main.kt")
+        return EditorUiState(
+            tabs = listOf(
+                EditorTabState(documentId, "main.kt", "main.kt", EditorLanguage.KOTLIN, false),
+            ),
+            activeDocumentId = documentId,
+            text = text,
+        )
+    }
 
     @Test
     fun compositionSurvivesSyntaxUpdateAndClearsOnExternalChange() {

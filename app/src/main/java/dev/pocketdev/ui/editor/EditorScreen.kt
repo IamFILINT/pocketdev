@@ -42,6 +42,7 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import dev.pocketdev.core.editor.EditorDocumentId
 import dev.pocketdev.core.editor.EditorFormatter
 import dev.pocketdev.core.editor.EditorLanguage
 import dev.pocketdev.core.editor.SyntaxHighlighter
@@ -97,8 +98,8 @@ fun EditorRoute(viewModel: EditorViewModel) {
 @Composable
 fun EditorScreen(
     state: EditorUiState,
-    onOpenTab: (String) -> Unit,
-    onCloseTab: (String) -> Unit,
+    onOpenTab: (EditorDocumentId) -> Unit,
+    onCloseTab: (EditorDocumentId) -> Unit,
     onTextChanged: (String, IntRange) -> Unit,
     onSave: () -> Unit,
     onUndo: () -> Unit,
@@ -121,7 +122,7 @@ fun EditorScreen(
     onClearFeedback: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val activeTab = state.tabs.firstOrNull { it.path == state.activePath }
+    val activeTab = state.tabs.firstOrNull { it.documentId == state.activeDocumentId }
     val language = activeTab?.language ?: EditorLanguage.PLAIN_TEXT
     val keywordColor = MaterialTheme.colorScheme.primary
     val stringColor = MaterialTheme.colorScheme.tertiary
@@ -196,21 +197,21 @@ fun EditorScreen(
             ) {
                 state.tabs.forEach { tab ->
                     val label = when {
-                        tab.path == state.activePath && tab.readOnly ->
+                        tab.documentId == state.activeDocumentId && tab.readOnly ->
                             "${tab.name} (read only)"
-                        tab.path == state.activePath && state.dirty ->
+                        tab.documentId == state.activeDocumentId && state.dirty ->
                             "${tab.name} *"
                         else -> tab.name
                     }
                     TextButton(
-                        onClick = { onOpenTab(tab.path) },
+                        onClick = { onOpenTab(tab.documentId) },
                         enabled = state.busyLabel == null,
                     ) {
                         Text(text = label, maxLines = 1)
                     }
-                    if (tab.path == state.activePath) {
+                    if (tab.documentId == state.activeDocumentId) {
                         TextButton(
-                            onClick = { onCloseTab(tab.path) },
+                            onClick = { onCloseTab(tab.documentId) },
                             enabled = state.busyLabel == null,
                         ) {
                             Text(text = "Close")
@@ -227,7 +228,7 @@ fun EditorScreen(
             horizontalArrangement = Arrangement.spacedBy(4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Button(onClick = onSave, enabled = state.activePath != null && state.busyLabel == null) {
+            Button(onClick = onSave, enabled = state.activeDocumentId != null && state.busyLabel == null) {
                 Text("Save")
             }
             OutlinedButton(onClick = onUndo, enabled = state.canUndo && state.busyLabel == null) {
@@ -238,16 +239,16 @@ fun EditorScreen(
             }
             OutlinedButton(
                 onClick = onFormat,
-                enabled = state.activePath != null &&
+                enabled = state.activeDocumentId != null &&
                     EditorFormatter.supportsFormatting(language) &&
                     state.busyLabel == null,
             ) {
                 Text(if (EditorFormatter.supportsFormatting(language)) "Format" else "Format unavailable")
             }
-            OutlinedButton(onClick = onToggleSearch, enabled = state.activePath != null) {
+            OutlinedButton(onClick = onToggleSearch, enabled = state.activeDocumentId != null) {
                 Text(if (state.searchVisible) "Hide search" else "Search")
             }
-            OutlinedButton(onClick = onCheckChanges, enabled = state.activePath != null && state.busyLabel == null) {
+            OutlinedButton(onClick = onCheckChanges, enabled = state.activeDocumentId != null && state.busyLabel == null) {
                 Text("Check changes")
             }
         }
