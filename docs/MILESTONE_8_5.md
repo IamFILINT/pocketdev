@@ -4,7 +4,7 @@
 
 **Base:** Milestone 8 (`PR #42`, merge commit `5f8196c`)
 **Branch:** `feat/m8-5-reliability-integrity`
-**Status:** complete. PR #43 merged at `1bfac19`; a post-merge draft-repository test race was fixed at `93b02ab`, where all required `main` checks are green. No M9 work has started.
+**Status:** complete. PR #43 merged at `1bfac19`; a post-merge draft-repository test race was fixed at `93b02ab`, and final docs-only `main` verification passed at `a8b1502`. No M9 work has started.
 
 ## Scope
 
@@ -32,6 +32,7 @@ Implementation commits:
 - `c7a0794` — `docs: record M8.5 PR #43 CI evidence`
 - `1bfac19` — `Merge pull request #43 from IamFILINT/feat/m8-5-reliability-integrity`
 - `93b02ab` — `test(editor): close draft repository wait race`
+- `a8b1502` — `docs: refresh M8.5 merged status and post-merge evidence`
 
 Code and test files:
 
@@ -71,6 +72,7 @@ No local Gradle build, Android SDK build, or emulator run was performed; CI is t
 | Post-merge JVM unit tests | `verify.yml` main run `46277195127` ([link](https://github.com/IamFILINT/pocketdev/actions/runs/46277195127)) | Pass on `93b02ab` |
 | Post-merge Android instrumentation | `android-emulator.yml` main run `46277195118` ([link](https://github.com/IamFILINT/pocketdev/actions/runs/46277195118)) | Pass on `93b02ab` (API 29 + 36) |
 | Post-merge native checks | `native-runtime-ci.yml` main run `46277195208` ([link](https://github.com/IamFILINT/pocketdev/actions/runs/46277195208)) | Pass on `93b02ab` |
+| Final docs-only verification | `verify` `46278410571`, `android-emulator` `46278410503`, native `46278410500` | Pass on `a8b1502` |
 
 CI exposed three real test-only defects, fixed in `df4b800` and `93b02ab` without weakening assertions:
 `RuntimeCommandExecutorTest` used Kotlin `Byte.code` (only valid for `Char`) in two
@@ -86,7 +88,7 @@ obtain the green gate.
 ## Risk and documentation reconciliation
 
 - `docs/RISK_REGISTER.md`: R20 and R26 record identity-keyed editor state with M8.5 regressions CI-green; R29 records the executor behavior with M8.5 CI evidence; R30 keeps the open UX limitation while noting the stage-all assertion is CI-green; R31 records NUL porcelain parsing with the real-device gap; R32 and R33 document newly identified limitations.
-- `docs/TEST_COVERAGE.md`: changed rows are marked `Verified (PR #43, ...)` with the actual run IDs, rather than reusing PR #42 evidence for new code.
+- `docs/TEST_COVERAGE.md`: changed rows are marked `Verified (PR #43, ...)` and include post-merge `main` run IDs, rather than reusing PR #42 evidence for new code.
 - `docs/ARCHITECTURE.md`: documents the executor deadline, editor identity, and Git NUL parsing data flows plus trade-offs.
 - `docs/IMPLEMENTATION_ROADMAP.md`: M8 and M8.5 are marked merged; required PR-head and post-merge checks are checked/green.
 - `docs/MILESTONE_8.md`: M8 evidence now states the PR merge and final green checks.

@@ -1,7 +1,7 @@
 # PocketDev — Architecture
 
 > Status: Milestones 8 and 8.5 are merged (`5f8196c`, `1bfac19`); a post-merge test-race
-> fix is green at `93b02ab`. Domain
+> fix is green at `93b02ab`, with final docs-only verification at `a8b1502`. Domain
 > logic stays in `:core`; `:runtime` holds the Android-only environment, linker-hop
 > process spawn, execution health checks, OpenCode Bionic provisioning + `serve`
 > supervision, and the shared one-shot command executor. The app shell talks to both

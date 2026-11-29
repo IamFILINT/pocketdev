@@ -692,3 +692,7 @@
   `android-emulator` `46277195118` (API 29 + 36), and native `46277195208`.
 - Final docs refresh records the merge, the post-merge race fix, green `main` evidence,
   and the remaining physical-device limitations. No M9 work has started.
+- Docs-only verification on `main` at `a8b1502` passed: `verify` `46278410571`,
+  `android-emulator` `46278410503` (API 29 + 36), and native `46278410500`. A full Markdown
+  audit confirmed the live status docs are consistent and historical docs remain labeled
+  as historical/specification material.
