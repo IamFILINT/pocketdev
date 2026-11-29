@@ -2,6 +2,10 @@ package dev.pocketdev.ui.git
 
 import android.app.Application
 import android.os.SystemClock
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import dev.pocketdev.core.git.GitActionResult
@@ -15,11 +19,15 @@ import kotlinx.coroutines.flow.StateFlow
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
+import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4::class)
 class GitViewModelTest {
+
+    @get:Rule
+    val composeRule = createComposeRule()
 
     private class FakeGit : GitOperations {
         var repository = true
@@ -99,6 +107,35 @@ class GitViewModelTest {
         await(viewModel.uiState) { it.message == "Changes committed" && it.busyLabel == null }
         assertEquals(listOf("m8: add tools"), operations.commits)
         assertEquals("", viewModel.uiState.value.commitMessage)
+    }
+
+    @Test
+    fun commitConfirmationExplainsThatAllChangesAreStaged() {
+        var commitRequested = false
+        composeRule.setContent {
+            GitScreen(
+                state = GitUiState(
+                    status = GitRepositoryStatus(true, "main", emptyList(), null),
+                    commitMessage = "m8: add tools",
+                ),
+                onRefresh = {},
+                onInit = {},
+                onShowDiff = {},
+                onCommitMessageChange = {},
+                onCommitAll = { commitRequested = true },
+                onBranchNameChange = {},
+                onCreateBranch = {},
+                onCheckout = {},
+                onClearFeedback = {},
+            )
+        }
+
+        composeRule.onNodeWithText("Commit all changes").performClick()
+        composeRule
+            .onNodeWithText("This stages every changed file with git add -A before committing.")
+            .assertIsDisplayed()
+        composeRule.onNodeWithText("Commit").performClick()
+        assertTrue(commitRequested)
     }
 
     @Test

@@ -1,19 +1,23 @@
 package dev.pocketdev.core.git
 
 object GitStatusParser {
-    fun parse(output: String): List<GitStatusEntry> =
-        output.lineSequence()
-            .map { it.trimEnd() }
-            .filter { it.length >= 4 }
-            .mapNotNull { line ->
-                val code = line.substring(0, 2)
-                val path = line.substring(3)
-                    .trim()
-                    .trim('"')
-                    .substringAfterLast(" -> ")
-                if (path.isEmpty()) null else GitStatusEntry(code = code, path = path)
+    fun parse(output: String): List<GitStatusEntry> {
+        val records = output.split('\u0000')
+        val entries = mutableListOf<GitStatusEntry>()
+        var index = 0
+        while (index < records.size) {
+            val record = records[index++]
+            if (record.length < 4) continue
+            val code = record.substring(0, 2)
+            val path = record.substring(3)
+            if (path.isEmpty()) continue
+            entries += GitStatusEntry(code = code, path = path)
+            if (code.any { it == 'R' || it == 'C' } && index < records.size) {
+                index++
             }
-            .toList()
+        }
+        return entries
+    }
 
     fun parseBranches(output: String, current: String?): List<GitBranch> =
         output.lineSequence()

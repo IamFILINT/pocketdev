@@ -37,19 +37,19 @@ class GitClientTest {
         val executor = RecordingExecutor(
             CommandResult(0, "true\n"),
             CommandResult(0, "main\n"),
-            CommandResult(0, " M README.md\n?? notes.txt\n"),
+            CommandResult(0, " M README.md\u0000?? notes.txt\u0000R  new.txt\u0000old.txt\u0000"),
         )
 
         val result = GitClient(program, executor, root).status()
 
         assertTrue(result.isRepository)
         assertEquals("main", result.branch)
-        assertEquals(listOf("README.md", "notes.txt"), result.entries.map { it.path })
+        assertEquals(listOf("README.md", "notes.txt", "new.txt"), result.entries.map { it.path })
         assertEquals(
             listOf(
                 listOf("rev-parse", "--is-inside-work-tree"),
                 listOf("rev-parse", "--abbrev-ref", "HEAD"),
-                listOf("status", "--porcelain=v1", "--untracked-files=all"),
+                listOf("status", "--porcelain=v1", "-z", "--untracked-files=all"),
             ),
             executor.calls.map { it.second },
         )
