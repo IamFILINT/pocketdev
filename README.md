@@ -10,7 +10,8 @@ AI coding agent (OpenCode Bionic).
 > Status: Milestones 8 and 8.5 are merged (`5f8196c`, `1bfac19`) — package manager, Git,
 > and reliability/integrity fixes are in place. A post-merge draft-repository test race
 > was fixed at `93b02ab`; all required `main` checks are green, including final docs-only
-> verification. No M9 work has started.
+> verification. The M9 plan is drafted in [`docs/MILESTONE_9.md`](docs/MILESTONE_9.md);
+> no M9 implementation has started.
 > The editor retains stable workspace identity, save-race protection, strict UTF-8/newline
 > fidelity, safe writes, conflict-safe drafts, formatting, and committed baselines. An
 > end-to-end physical ARM64 run remains.
@@ -82,8 +83,9 @@ and [`docs/TESTING.md`](docs/TESTING.md) for exactly what CI proves (and does no
 
 See [`docs/IMPLEMENTATION_ROADMAP.md`](docs/IMPLEMENTATION_ROADMAP.md) for the live
 roadmap, [`docs/MILESTONE_8_5.md`](docs/MILESTONE_8_5.md) for the completed M8.5 fixes and
-evidence status, [`docs/RISK_REGISTER.md`](docs/RISK_REGISTER.md) for open risks and
-`SESSION_NOTES.md` for working notes. [`docs/PROJECT_AUDIT.md`](docs/PROJECT_AUDIT.md)
+evidence status, [`docs/MILESTONE_9.md`](docs/MILESTONE_9.md) for the planned next milestone,
+[`docs/RISK_REGISTER.md`](docs/RISK_REGISTER.md) for open risks, and `SESSION_NOTES.md`
+for working notes. [`docs/PROJECT_AUDIT.md`](docs/PROJECT_AUDIT.md)
 is a historical Milestone 0 snapshot. [`docs/CI_CD.md`](docs/CI_CD.md) describes the
 build/test/release pipeline.
 

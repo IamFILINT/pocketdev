@@ -691,8 +691,21 @@
 - All required `main` checks then passed at `93b02ab`: `verify` `46277195127`,
   `android-emulator` `46277195118` (API 29 + 36), and native `46277195208`.
 - Final docs refresh records the merge, the post-merge race fix, green `main` evidence,
-  and the remaining physical-device limitations. No M9 work has started.
+  and the remaining physical-device limitations. At that point, no M9 work had started.
 - Docs-only verification on `main` at `a8b1502` passed: `verify` `46278410571`,
   `android-emulator` `46278410503` (API 29 + 36), and native `46278410500`. A full Markdown
   audit confirmed the live status docs are consistent and historical docs remain labeled
   as historical/specification material.
+
+## Session 26 — 2026-11-30
+
+### Milestone 9 planning
+- User explicitly requested M9 planning after M8.5 closeout. No M9 implementation was
+  started, no branch was created, and no local build/test was run.
+- Added `docs/MILESTONE_9.md` with requirements trace, non-goals, module boundaries,
+  security decisions, compatibility-matrix approach, testing strategy, implementation
+  sequence, evidence placeholders, exit criteria, approval gates, and out-of-scope items.
+- Cross-linked the plan from `README.md`, `IMPLEMENTATION_ROADMAP.md`, and
+  `MILESTONE_8_5.md`; live status now says M9 is planned but not implemented.
+- Approval gates remain open: preview surface choice, initial compatibility candidates,
+  agent-initiated start/stop scope, and session lifecycle on project switch/backgrounding.

@@ -183,9 +183,12 @@ Physical ARM64 `pkg`/`git` execution remains the accepted R1 gap.
 `46255470615`). A post-merge draft-repository test race was fixed at `93b02ab`, where
 `main` checks are green (`verify` `46277195127`, `android-emulator` `46277195118`,
 `native-runtime-ci` `46277195208`); final docs-only verification passed at `a8b1502`
-(`46278410571`, `46278410503`, `46278410500`). No M9 work has started.
+(`46278410571`, `46278410503`, `46278410500`). No M9 implementation has started.
 
 ## Milestone 9 — Preview and development servers
+
+Plan: [`docs/MILESTONE_9.md`](MILESTONE_9.md). Status: planned only; no implementation,
+PR, or CI evidence yet.
 
 - [ ] Server session management, port detection, localhost preview
 
