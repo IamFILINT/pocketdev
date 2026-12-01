@@ -126,3 +126,14 @@ Gaps kept explicit rather than papered over:
   from their own green PR-head runs. PR #43 merged at `1bfac19`; the post-merge draft
   repository test-race fix at `93b02ab` and final docs-only verification at `a8b1502`
   have green `main` checks. No real-device `pkg`/`git` claim is made.
+## Milestone 9 reconciliation (in progress)
+
+M9 implementation is being developed on `main` working tree before PR. New tests were added:
+
+- `core/src/test/kotlin/dev/pocketdev/core/devserver/DevServerCoreTest.kt` — command validation, readiness parsing, loopback URL validation, state machine, bounded/redacted tail.
+- `runtime/src/test/kotlin/dev/pocketdev/runtime/devserver/AndroidDevServerSessionControllerTest.kt` — start/listen, stop, workspace-root containment, non-loopback fail-closed with fake process launcher.
+- `app/src/androidTest/java/dev/pocketdev/DevServerViewModelTest.kt` — blank program validation, preview guard, controller start tracking.
+- `app/src/androidTest/java/dev/pocketdev/DevServerLoopbackIntegrationTest.kt` — deterministic loopback fixture, readiness/preview/stop, and non-loopback preview rejection.
+- `app/src/androidTest/java/dev/pocketdev/NavigationTest.kt` — dashboard to Servers route.
+
+Known limits before CI evidence: WebView preview uses loopback-only URL guard with JS disabled; integration test exercises controller/UI/loopback HTTP path with deterministic fixture, not real Vite binary execution; no package install/dependency setup; no physical ARM64 claims. No CI run has been executed for this implementation yet.

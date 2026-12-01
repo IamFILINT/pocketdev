@@ -54,6 +54,7 @@ Maintained per the mandatory testing policy ([section 10](TESTING_POLICY.md#10-t
 | PackageOutputParser | noisy/deduplicated search output, installed-version lines | unit | `core/.../packages/PackageOutputParserTest.kt` | verify | Verified (PR #42) |
 | GitClient | status probe/branch/NUL porcelain argv, branch listing, diff cap/path guard, stage-all commit argv, ref validation | unit | `core/.../git/GitClientTest.kt` | verify | Verified (PR #43, run 46255470665; main, runs 46277195127/46278410571) |
 | GitStatusParser | NUL records, rename/copy source paths, spaces/tabs/newlines/quotes/non-ASCII, mixed staged/unstaged, malformed records, branch current marker | unit | `core/.../git/GitStatusParserTest.kt` | verify | Verified (PR #43, run 46255470665; main, runs 46277195127/46278410571) |
+| DevServerCore | command validation, readiness parsing, loopback URL validation, state machine, bounded/redacted log tail | unit | `core/.../devserver/DevServerCoreTest.kt` | verify | Pending (M9 CI) |
 
 ## Runtime (`:runtime`)
 
@@ -71,6 +72,7 @@ Maintained per the mandatory testing policy ([section 10](TESTING_POLICY.md#10-t
 | RuntimeExecutionHealthCheck | real Bionic exec | integration | missing (device-bound) | - | Pending |
 | RuntimeController (full) | provisioning orchestration | unit | missing (Android-bound) | - | Pending |
 | RuntimeCommandExecutor | injected launcher cwd/argv, concurrent stdout/stderr drain, bounded/truncated output, immediate deadline with open stdout, graceful/forced kill, reader failure, missing program fail-closed | unit | `runtime/.../command/RuntimeCommandExecutorTest.kt` | verify | Verified (PR #43, run 46255470665; main, runs 46277195127/46278410571) |
+| AndroidDevServerSessionController | listening detection, stop/terminate, workspace-root containment, non-loopback fail-closed | unit | `runtime/.../devserver/AndroidDevServerSessionControllerTest.kt` | verify | Pending (M9 CI) |
 
 ## App (`:app`)
 
@@ -108,6 +110,9 @@ Maintained per the mandatory testing policy ([section 10](TESTING_POLICY.md#10-t
 | Compose screens | rendering | instrumentation | `app/src/androidTest/.../NavigationTest.kt` | android-emulator | Partial (navigation/Files/Terminal smoke) |
 | PackageViewModel | search results, install refresh/success, blank-query validation | instrumentation | `app/src/androidTest/.../packages/PackageViewModelTest.kt` | android-emulator | Verified (PR #42) |
 | GitViewModel | initial status/branches, diff, commit-all message trimming, checkout, stage-all confirmation text and confirmed action | instrumentation | `app/src/androidTest/.../git/GitViewModelTest.kt` | android-emulator | Verified (PR #43, run 46255470638; main, runs 46277195118/46278410503; API 29 + 36) |
+| DevServerViewModel | blank program validation, preview guard rejects missing/non-loopback URL, start tracks controller session | instrumentation | `app/src/androidTest/.../DevServerViewModelTest.kt` | android-emulator | Pending (M9 CI) |
+| DevServerScreen + nav | dashboard shortcut opens Servers screen; start/stop/preview controls render | instrumentation | `app/src/androidTest/.../NavigationTest.kt`, `DevServerLoopbackIntegrationTest.kt` | android-emulator | Pending (M9 CI) |
+| DevServerLoopbackIntegrationTest | deterministic loopback server detected, preview URL validated, HTTP reachable, stop transitions state, non-loopback preview rejected | instrumentation | `app/src/androidTest/.../DevServerLoopbackIntegrationTest.kt` | android-emulator | Pending (M9 CI) |
 | Dashboard → Packages/Git navigation | both hidden dashboard shortcuts open their routes | instrumentation | `app/src/androidTest/.../NavigationTest.kt` | android-emulator | Verified (PR #42) |
 
 ## Native payloads (static, x86_64 runner)

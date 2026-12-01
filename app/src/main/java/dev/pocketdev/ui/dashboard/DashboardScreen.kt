@@ -37,6 +37,7 @@ fun DashboardRoute(
     onInstallAgent: () -> Unit,
     onOpenPackages: () -> Unit,
     onOpenGit: () -> Unit,
+    onOpenServers: () -> Unit,
 ) {
     DashboardScreen(
         projectCount = projectCount,
@@ -48,6 +49,7 @@ fun DashboardRoute(
         onInstallAgent = onInstallAgent,
         onOpenPackages = onOpenPackages,
         onOpenGit = onOpenGit,
+        onOpenServers = onOpenServers,
     )
 }
 
@@ -62,6 +64,7 @@ fun DashboardScreen(
     onInstallAgent: () -> Unit,
     onOpenPackages: () -> Unit,
     onOpenGit: () -> Unit,
+    onOpenServers: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(
@@ -122,6 +125,7 @@ fun DashboardScreen(
         ToolShortcuts(
             onOpenPackages = onOpenPackages,
             onOpenGit = onOpenGit,
+            onOpenServers = onOpenServers,
         )
     }
 }
@@ -130,6 +134,7 @@ fun DashboardScreen(
 private fun ToolShortcuts(
     onOpenPackages: () -> Unit,
     onOpenGit: () -> Unit,
+    onOpenServers: () -> Unit,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(
@@ -148,6 +153,12 @@ private fun ToolShortcuts(
                 modifier = Modifier.testTag("dashboard_git"),
             ) {
                 Text(stringResource(R.string.dashboard_git_action))
+            }
+            OutlinedButton(
+                onClick = onOpenServers,
+                modifier = Modifier.testTag("dashboard_servers"),
+            ) {
+                Text(stringResource(R.string.dashboard_servers_action))
             }
         }
     }

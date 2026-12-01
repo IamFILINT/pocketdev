@@ -32,9 +32,14 @@ class RuntimeLauncher(
     fun exec(program: File, vararg args: String): Process = execIn(null, program, *args)
 
     /** Like [exec], with an explicit working directory for the child. */
-    fun execIn(workingDir: File?, program: File, vararg args: String): Process {
+    fun execIn(
+        workingDir: File?,
+        program: File,
+        vararg args: String,
+        extraEnvironment: Map<String, String> = emptyMap(),
+    ): Process {
         val argv = command(program, *args)
-        val env = environment()
+        val env = environment() + extraEnvironment
         return ProcessBuilder(argv)
             .redirectErrorStream(true)
             .apply {
