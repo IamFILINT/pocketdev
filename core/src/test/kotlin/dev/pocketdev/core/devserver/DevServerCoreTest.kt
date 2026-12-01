@@ -133,7 +133,7 @@ class DevServerCoreTest {
 
     @Test
     fun boundedLogTailDropsOldLinesAndRedactsQuerySecrets() {
-        val tail = BoundedLogTail(maxChars = 24)
+        val tail = BoundedLogTail(maxChars = 64)
         tail.append("GET /?token=abcdefghijklmnop")
         tail.append("second line")
 
@@ -141,7 +141,11 @@ class DevServerCoreTest {
 
         assertFalse(text.contains("abcdefghijklmnop"))
         assertTrue(text.contains("token=****"))
-        assertEquals(1, tail.recentLines(1).size)
+
+        val small = BoundedLogTail(maxChars = 12)
+        small.append("first line")
+        small.append("second line")
+        assertEquals(listOf("second line"), small.recentLines(1))
     }
 
     @Test
