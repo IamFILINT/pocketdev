@@ -1,11 +1,8 @@
 # PocketDev
 
-**A complete, AI-powered development workstation in your pocket.**
+**Native Android AI development workstation — code editor, terminal, Git, package manager, and OpenCode agent on-device.**
 
-PocketDev is a native Android application that lets you develop, run, inspect, and
-version-control real software projects directly on an Android device — with a real
-terminal, an integrated Bionic runtime, a code editor, Git, package management, and an
-AI coding agent (OpenCode Bionic).
+PocketDev is an open-source Android app for on-device software development. It provides a real PTY terminal, integrated Bionic runtime, code editor, Git workflows, package management, and an AI coding agent (OpenCode Bionic) so you can build, inspect, and version-control projects directly on Android.
 
 > Status: Milestones 8, 8.5, and 9 are merged (`5f8196c`, `1bfac19`, `08ad231`) on `main`.
 > M9 adds deterministic loopback dev-server session control and loopback-only WebView preview.
@@ -32,6 +29,15 @@ AI coding agent (OpenCode Bionic).
 | 8 — Package manager and Git | Done: PR #42 merged at `5f8196c`; final PR CI green (`verify` 46160015000, `android-emulator` 46160015024, `native-runtime-ci` 46160015006) |
 | 8.5 — Reliability and integrity | Done: PR #43 merged at `1bfac19`; post-merge race fix `93b02ab`; `main` CI green (`verify` 46277195127/46278410571, `android-emulator` 46277195118/46278410503, `native-runtime-ci` 46277195208/46278410500) |
 | 9 — Preview and dev servers | Done: PR #44 merged at `08ad231` (head `a285017`); verify/android-emulator/native-runtime-ci green |
+
+## Key Features
+
+- **On-device Android IDE workflow**: editor, file explorer, terminal, Git, and package manager in one APK.
+- **Real terminal/runtime**: PTY-backed terminal sessions and integrated Bionic runtime execution.
+- **Code editor reliability**: stable workspace identity, safe atomic writes, conflict-aware drafts, UTF-8/newline fidelity.
+- **Git and package tools**: NUL-delimited Git status parsing, bounded command execution, package manager UI.
+- **AI coding agent**: pinned OpenCode Bionic provisioning, loopback supervision, session/prompt/provider flows.
+- **Dev server preview (M9)**: supervised loopback dev-server sessions and loopback-only WebView preview, with deterministic CI evidence boundaries.
 
 ## Principles
 
