@@ -188,10 +188,10 @@ Physical ARM64 `pkg`/`git` execution remains the accepted R1 gap.
 ## Milestone 9 — Preview and development servers
 
 - [x] Plan drafted and approval gates resolved (`docs/MILESTONE_9.md`)
-- [ ] Core dev-server models/validators/parser/log tail implemented and unit-tested in CI
-- [ ] Runtime supervised session controller implemented and unit-tested in CI
-- [ ] App ViewModel/UI/WebView loopback preview wired behind controller seam
-- [ ] Android emulator loopback integration and preview availability tests green on API 29/36
-- [ ] Docs/risk/coverage/test audit updated with real CI evidence
+- [x] Core dev-server models/validators/parser/log tail implemented and unit-tested in CI
+- [x] Runtime supervised session controller implemented and unit-tested in CI
+- [x] App ViewModel/UI/WebView loopback preview wired behind controller seam
+- [x] Android emulator loopback integration and preview availability tests green on API 29/36
+- [x] Docs/risk/coverage/test audit updated with real CI evidence
 
-**Status:** In progress on working tree. No CI evidence yet; no compatibility claims beyond planned scope.
+**Exit evidence:** PR #44 merged at `08ad231` (head `a285017`): `verify` [46735245901](https://github.com/IamFILINT/pocketdev/actions/runs/46735245901)/[46735234377](https://github.com/IamFILINT/pocketdev/actions/runs/46735234377), `android-emulator` [46735245960](https://github.com/IamFILINT/pocketdev/actions/runs/46735245960)/[46735234337](https://github.com/IamFILINT/pocketdev/actions/runs/46735234337) (API 29+36), `native-runtime-ci` [46735245926](https://github.com/IamFILINT/pocketdev/actions/runs/46735245926)/[46735234208](https://github.com/IamFILINT/pocketdev/actions/runs/46735234208). CI proves deterministic loopback fixture/controller/UI behavior only; no real Vite binary/package-install/ARM64 device claim.

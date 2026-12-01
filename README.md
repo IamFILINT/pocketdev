@@ -34,7 +34,7 @@ AI coding agent (OpenCode Bionic).
 | 7.5 — Editor reliability | Done: stable tabs, safe writes, strict decoding, recovery, IME/selection, formatting, baselines (PR #41, merge `2424a4c`) |
 | 8 — Package manager and Git | Done: PR #42 merged at `5f8196c`; final PR CI green (`verify` 46160015000, `android-emulator` 46160015024, `native-runtime-ci` 46160015006) |
 | 8.5 — Reliability and integrity | Done: PR #43 merged at `1bfac19`; post-merge race fix `93b02ab`; `main` CI green (`verify` 46277195127/46278410571, `android-emulator` 46277195118/46278410503, `native-runtime-ci` 46277195208/46278410500) |
-| 9 — Preview and dev servers | In progress: M9 plan approved; implementation/tests added on working tree, CI evidence pending |
+| 9 — Preview and dev servers | Done: PR #44 merged at `08ad231` (head `a285017`); verify/android-emulator/native-runtime-ci green |
 
 ## Principles
 

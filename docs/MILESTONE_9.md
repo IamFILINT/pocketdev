@@ -2,7 +2,7 @@
 
 **Base:** Milestones 8 and 8.5 merged (`5f8196c`, `1bfac19`), post-merge test-race fix `93b02ab`, final verified `main` at `561a1ca`.
 **Branch:** planned in docs; implementation is delivered on `main` as small commits after approval gates were resolved.
-**Status:** in implementation. This file is a living plan/evidence record; no compatibility claim is made without CI evidence.
+**Status:** merged to `main` via PR #44 (`08ad231`). CI evidence recorded below; claims remain limited to CI-evidenced loopback/fixture behavior.
 
 ## Goal
 
@@ -69,17 +69,17 @@ Let the user start, inspect, preview, and stop compatible local development serv
 
 | Check | Run | Result |
 | --- | --- | --- |
-| `verify.yml` | TBD | Pending |
-| `android-emulator.yml` API 29 + 36 | TBD | Pending |
-| `native-runtime-ci.yml` | TBD | Pending |
+| `verify.yml` | [46735245901](https://github.com/IamFILINT/pocketdev/actions/runs/46735245901), [46735234377](https://github.com/IamFILINT/pocketdev/actions/runs/46735234377) | Pass (PR #44 head `a285017`) |
+| `android-emulator.yml` API 29 + 36 | [46735245960](https://github.com/IamFILINT/pocketdev/actions/runs/46735245960), [46735234337](https://github.com/IamFILINT/pocketdev/actions/runs/46735234337) | Pass (PR #44 head `a285017`) |
+| `native-runtime-ci.yml` | [46735245926](https://github.com/IamFILINT/pocketdev/actions/runs/46735245926), [46735234208](https://github.com/IamFILINT/pocketdev/actions/runs/46735234208) | Pass (PR #44 head `a285017`) |
 
 ## Exit criteria
 
-- [ ] Session start/output/state/stop/multiple sessions implemented and tested.
-- [ ] Project-bound session identity enforced.
-- [ ] UI uses controller seam; no direct process start from Compose.
-- [ ] Port detection and loopback preview URL validation are fail-closed.
-- [ ] Loopback integration and preview availability pass in Android CI.
-- [ ] Compatibility claims limited to CI-evidenced cases.
-- [ ] Docs/risk/coverage/test audit updated with real evidence.
-- [ ] No known Critical/High M9 defect remains open.
+- [x] Session start/output/state/stop/multiple sessions implemented and tested (fixture/controller/UI CI evidence).
+- [x] Project-bound session identity enforced in command spec/session snapshot and workspace-root validation.
+- [x] UI uses controller seam; no direct process start from Compose.
+- [x] Port detection and loopback preview URL validation are fail-closed.
+- [x] Loopback integration and preview availability pass in Android CI (deterministic fixture).
+- [x] Compatibility claims limited to CI-evidenced cases.
+- [x] Docs/risk/coverage/test audit updated with real evidence.
+- [x] No known Critical/High M9 defect remains open.
