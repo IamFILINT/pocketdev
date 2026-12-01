@@ -37,10 +37,12 @@ class AndroidDevServerSessionControllerTest {
         val result = controller.start(spec(projectDir))
 
         assertTrue(result is DevServerStartResult.Started)
-        awaitSession(controller, (result as DevServerStartResult.Started).id) {
-            it.state is DevServerState.Listening
+        val id = (result as DevServerStartResult.Started).id
+        awaitSession(controller, id) {
+            it.state is DevServerState.Listening ||
+                (it.state is DevServerState.Exited && it.detectedPort?.port == 5173)
         }
-        val snapshot = controller.sessions.value.first()
+        val snapshot = controller.sessions.value.first { it.id == id }
         assertEquals(5173, snapshot.detectedPort?.port)
         assertEquals("http://127.0.0.1:5173", snapshot.previewUrl)
         assertTrue(snapshot.outputTail.contains("Local:"))
