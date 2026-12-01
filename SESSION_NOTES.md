@@ -709,3 +709,22 @@
   `MILESTONE_8_5.md`; live status now says M9 is planned but not implemented.
 - Approval gates remain open: preview surface choice, initial compatibility candidates,
   agent-initiated start/stop scope, and session lifecycle on project switch/backgrounding.
+
+## Session 27 — 2026-12-02
+
+### Milestone 9 implementation, merge, and evidence closeout
+- Implemented M9 on `feat/m9-dev-server-preview` and opened/merged PR #44 at `08ad231`
+  (head `a285017`).
+- Added core dev-server models/validation/readiness/log tail, runtime supervised
+  controller, env-aware process launch seam, app ViewModel/UI/WebView loopback preview,
+  and JVM/instrumentation tests.
+- CI fixes during PR: bounded log-tail test budget (`3cd7480`); fake-process exit race
+  accepted after detected listen (`a285017`).
+- Required CI green on PR head `a285017`: `verify` 46735245901/46735234377,
+  `android-emulator` 46735245960/46735234337 (API 29+36), `native-runtime-ci`
+  46735245926/46735234208.
+- Docs evidence commit `51a70e8` pushed to `main`; required CI green:
+  `verify` 46738164402, `android-emulator` 46738164379 (API 29+36),
+  `native-runtime-ci` 46738164395.
+- Limits remain explicit: deterministic loopback fixture/controller/UI evidence only; no
+  real Vite binary/package install/agent control/physical ARM64 claims.

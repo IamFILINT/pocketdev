@@ -4,7 +4,7 @@
 
 **Base:** Milestone 8 (`PR #42`, merge commit `5f8196c`)
 **Branch:** `feat/m8-5-reliability-integrity`
-**Status:** complete. PR #43 merged at `1bfac19`; a post-merge draft-repository test race was fixed at `93b02ab`, and final docs-only `main` verification passed at `a8b1502`. No M9 implementation has started; see [`docs/MILESTONE_9.md`](MILESTONE_9.md) for the plan.
+**Status:** complete. PR #43 merged at `1bfac19`; a post-merge draft-repository test race was fixed at `93b02ab`, and final docs-only `main` verification passed at `a8b1502`. Milestone 9 has since been implemented and merged; see [`docs/MILESTONE_9.md`](MILESTONE_9.md).
 
 ## Scope
 
@@ -100,4 +100,4 @@ obtain the green gate.
 - R30: `git add -A` still stages every changed file; the confirmation is explicit but the UX limitation is open.
 - R32: editor operations remain single-flight; overlapping opens of the same relative path in two workspaces are not regression-tested.
 - R33: bounded command output can truncate an extremely large Git status working tree; truncation is explicit but trailing paths may be omitted.
-- All required M8.5 PR-head and post-merge checks passed; physical-device evidence remains the accepted limitation. M9 planning exists but no M9 implementation evidence does.
+- All required M8.5 PR-head and post-merge checks passed; physical-device evidence remains the accepted limitation. M9 has since been implemented and merged; see `docs/MILESTONE_9.md`.

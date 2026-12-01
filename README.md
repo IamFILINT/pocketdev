@@ -7,14 +7,11 @@ version-control real software projects directly on an Android device — with a 
 terminal, an integrated Bionic runtime, a code editor, Git, package management, and an
 AI coding agent (OpenCode Bionic).
 
-> Status: Milestones 8 and 8.5 are merged (`5f8196c`, `1bfac19`) — package manager, Git,
-> and reliability/integrity fixes are in place. A post-merge draft-repository test race
-> was fixed at `93b02ab`; all required `main` checks are green, including final docs-only
-> verification. The M9 plan is drafted in [`docs/MILESTONE_9.md`](docs/MILESTONE_9.md);
-> no M9 implementation has started.
-> The editor retains stable workspace identity, save-race protection, strict UTF-8/newline
-> fidelity, safe writes, conflict-safe drafts, formatting, and committed baselines. An
-> end-to-end physical ARM64 run remains.
+> Status: Milestones 8, 8.5, and 9 are merged (`5f8196c`, `1bfac19`, `08ad231`) on `main`.
+> M9 adds deterministic loopback dev-server session control and loopback-only WebView preview.
+> Required CI is green on `main` docs commit `51a70e8` (`verify` 46738164402, `android-emulator`
+> 46738164379 API 29+36, `native-runtime-ci` 46738164395). Claims are limited to deterministic
+> fixture/controller/UI evidence; no real Vite/package install/agent control/physical ARM64 claims.
 
 [![verify](https://github.com/IamFILINT/pocketdev/actions/workflows/verify.yml/badge.svg)](https://github.com/IamFILINT/pocketdev/actions/workflows/verify.yml)
 [![android-emulator](https://github.com/IamFILINT/pocketdev/actions/workflows/android-emulator.yml/badge.svg)](https://github.com/IamFILINT/pocketdev/actions/workflows/android-emulator.yml)
