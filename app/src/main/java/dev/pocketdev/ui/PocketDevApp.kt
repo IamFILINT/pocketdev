@@ -38,6 +38,7 @@ import dev.pocketdev.ui.editor.EditorRoute
 import dev.pocketdev.ui.editor.EditorViewModel
 import dev.pocketdev.ui.files.FilesRoute
 import dev.pocketdev.ui.files.FilesViewModel
+import dev.pocketdev.ui.devserver.DevServerRoute
 import dev.pocketdev.ui.git.GitRoute
 import dev.pocketdev.ui.packages.PackageRoute
 import dev.pocketdev.ui.projects.ProjectsRoute
@@ -62,6 +63,7 @@ private enum class Destination(
     Settings("settings", R.string.nav_settings, Icons.Filled.Settings),
     Packages("packages", R.string.nav_packages, Icons.Filled.Build, false),
     Git("git", R.string.nav_git, Icons.AutoMirrored.Filled.List, false),
+    Servers("servers", R.string.nav_servers, Icons.Filled.Build, false),
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -132,6 +134,7 @@ fun PocketDevApp() {
                     onInstallAgent = dashboardViewModel::installAgent,
                     onOpenPackages = { navController.navigate(Destination.Packages.route) },
                     onOpenGit = { navController.navigate(Destination.Git.route) },
+                    onOpenServers = { navController.navigate(Destination.Servers.route) },
                 )
             }
             composable(Destination.Agent.route) {
@@ -163,6 +166,9 @@ fun PocketDevApp() {
             }
             composable(Destination.Git.route) {
                 GitRoute(viewModel = viewModel())
+            }
+            composable(Destination.Servers.route) {
+                DevServerRoute(viewModel = viewModel())
             }
         }
     }

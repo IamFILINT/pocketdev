@@ -73,6 +73,14 @@ class NavigationTest {
     }
 
     @Test
+    fun dashboardToServers() {
+        composeRule.onNode(hasTestTag("dashboard_servers")).performScrollTo().performClick()
+
+        composeRule.onNodeWithText("Development servers").assertIsDisplayed()
+        composeRule.onNodeWithText("Start server").fetchSemanticsNode()
+    }
+
+    @Test
     fun dashboardToTerminal() {
         composeRule.onNode(hasText("Terminal") and isSelectable()).performClick()
 

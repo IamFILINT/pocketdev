@@ -187,15 +187,11 @@ Physical ARM64 `pkg`/`git` execution remains the accepted R1 gap.
 
 ## Milestone 9 — Preview and development servers
 
-Plan: [`docs/MILESTONE_9.md`](MILESTONE_9.md). Status: planned only; no implementation,
-PR, or CI evidence yet.
+- [x] Plan drafted and approval gates resolved (`docs/MILESTONE_9.md`)
+- [ ] Core dev-server models/validators/parser/log tail implemented and unit-tested in CI
+- [ ] Runtime supervised session controller implemented and unit-tested in CI
+- [ ] App ViewModel/UI/WebView loopback preview wired behind controller seam
+- [ ] Android emulator loopback integration and preview availability tests green on API 29/36
+- [ ] Docs/risk/coverage/test audit updated with real CI evidence
 
-- [ ] Server session management, port detection, localhost preview
-
-## Milestone 10 — Security, performance, packaging
-
-- [ ] Security review; size/memory measurement; signing in Actions; notices
-
-## Milestone 11 — Release candidate
-
-- [ ] Signed APK, checksums, draft GitHub Release
+**Status:** In progress on working tree. No CI evidence yet; no compatibility claims beyond planned scope.

@@ -12,6 +12,7 @@
     <string name="nav_editor">Editor</string>
     <string name="nav_packages">Packages</string>
     <string name="nav_git">Git</string>
+    <string name="nav_servers">Servers</string>
 
     <!-- Dashboard -->
     <string name="dashboard_title">PocketDev</string>
@@ -74,6 +75,7 @@
     <string name="dashboard_tools_title">Developer tools</string>
     <string name="dashboard_packages_action">Packages</string>
     <string name="dashboard_git_action">Git</string>
+    <string name="dashboard_servers_action">Servers</string>
 
     <!-- Projects -->
     <string name="projects_title">Projects</string>
@@ -210,4 +212,13 @@
     <string name="terminal_paste">Paste</string>
     <string name="terminal_input_hint">Type a command…</string>
     <string name="terminal_error">Error: %1$s</string>
+
+    <!-- Dev servers -->
+    <string name="devserver_title">Development servers</string>
+    <string name="devserver_program_label">Program path</string>
+    <string name="devserver_args_label">Arguments</string>
+    <string name="devserver_start">Start server</string>
+    <string name="devserver_stop">Stop server</string>
+    <string name="devserver_preview">Open preview</string>
+    <string name="devserver_close_preview">Close preview</string>
 </resources>

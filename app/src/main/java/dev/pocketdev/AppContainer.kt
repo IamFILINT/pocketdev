@@ -13,6 +13,9 @@ import dev.pocketdev.runtime.OpenCodeController
 import dev.pocketdev.runtime.RuntimeAgentConfig
 import dev.pocketdev.runtime.RuntimeController
 import dev.pocketdev.runtime.command.RuntimeCommandExecutor
+import dev.pocketdev.runtime.devserver.AndroidDevServerSessionController
+import dev.pocketdev.runtime.devserver.DevServerProcessLauncher
+import dev.pocketdev.runtime.devserver.DevServerSessionController
 import dev.pocketdev.settings.ThemeMode
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -112,6 +115,13 @@ class AppContainer(
 
     /** One-shot command transport for Milestone 8 tools inside the runtime prefix. */
     val commandExecutor: RuntimeCommandExecutor = RuntimeCommandExecutor(runtime.processLauncher())
+
+    val devServerController: DevServerSessionController = AndroidDevServerSessionController(
+        launcher = DevServerProcessLauncher { workingDir, program, args, environment ->
+            runtime.launchDevServerProcess(workingDir, program, args, environment)
+        },
+        allowedRoot = projectsRoot,
+    )
 
     /** Termux `pkg` client used by the package manager screen. */
     val packageClient: TermuxPackageClient = TermuxPackageClient(
