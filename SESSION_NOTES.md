@@ -749,3 +749,15 @@
 - Follow-up docs commit `c57f847` (CI-evidence/flake notes) also green: `verify`
   `47202701135`, `android-emulator` `47202701160` (API 29+36), `native-runtime-ci`
   `47202701145`.
+
+## Session 29 — 2026-12-04
+
+### Milestone 10 planning
+- User asked to continue after M9 closeout; drafted `docs/MILESTONE_10.md` for
+  security review, performance/size measurement, CI release signing, checksums, and
+  third-party notices, with explicit approval gates and exit criteria.
+- Cross-linked the plan from `README.md` and `IMPLEMENTATION_ROADMAP.md`.
+- No M10 implementation, branch, secret, workflow, build, or local test was created.
+- Approval gates remain open: project license, signing-key custody, secret scope,
+  distribution surface, version mapping, minification, performance scope, and security
+  review depth.

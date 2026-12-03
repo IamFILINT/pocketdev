@@ -195,3 +195,16 @@ Physical ARM64 `pkg`/`git` execution remains the accepted R1 gap.
 - [x] Docs/risk/coverage/test audit updated with real CI evidence
 
 **Exit evidence:** PR #44 merged at `08ad231` (head `a285017`): `verify` [46735245901](https://github.com/IamFILINT/pocketdev/actions/runs/46735245901)/[46735234377](https://github.com/IamFILINT/pocketdev/actions/runs/46735234377), `android-emulator` [46735245960](https://github.com/IamFILINT/pocketdev/actions/runs/46735245960)/[46735234337](https://github.com/IamFILINT/pocketdev/actions/runs/46735234337) (API 29+36), `native-runtime-ci` [46735245926](https://github.com/IamFILINT/pocketdev/actions/runs/46735245926)/[46735234208](https://github.com/IamFILINT/pocketdev/actions/runs/46735234208). CI proves deterministic loopback fixture/controller/UI behavior only; no real Vite binary/package-install/ARM64 device claim.
+
+## Milestone 10 — Security, performance, and packaging
+
+- [x] Plan drafted with approval gates open (`docs/MILESTONE_10.md`)
+- [ ] License and release-signing decisions resolved
+- [ ] CI-only release signing and tag/dispatch-gated RC workflow
+- [ ] Signed RC APK, checksums, and third-party notices verified in CI
+- [ ] Size/startup/memory/storage baselines recorded with limits
+- [ ] Security review completed and residual risks documented
+- [ ] Required PR-head CI green and merge approved
+
+**Specification:** [docs/MILESTONE_10.md](MILESTONE_10.md).
+**Status:** planned; approval gates are open. No M10 implementation has started.
