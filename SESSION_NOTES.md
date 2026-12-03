@@ -746,3 +746,6 @@
   no test was changed, skipped, or weakened. This is tracked under R8 flaky-await risk.
 - Required CI green on `main` at `c176be8`: `verify` `46751358686`,
   `android-emulator` `46751358451` (API 29+36), `native-runtime-ci` `46751358573`.
+- Follow-up docs commit `c57f847` (CI-evidence/flake notes) also green: `verify`
+  `47202701135`, `android-emulator` `47202701160` (API 29+36), `native-runtime-ci`
+  `47202701145`.

@@ -6,9 +6,10 @@ PocketDev is an open-source Android app for on-device software development. It p
 
 > Status: Milestones 8, 8.5, and 9 are merged (`5f8196c`, `1bfac19`, `08ad231`) on `main`.
 > M9 adds deterministic loopback dev-server session control and loopback-only WebView preview.
-> Required CI is green on `main` at `c176be8` (`verify` 46751358686, `android-emulator`
-> 46751358451 API 29+36, `native-runtime-ci` 46751358573). Claims are limited to deterministic
-> fixture/controller/UI evidence; no real Vite/package install/agent control/physical ARM64 claims.
+> PR #44 head `a285017` and merge `08ad231` passed `verify`, `android-emulator` (API 29+36), and
+> `native-runtime-ci`; subsequent docs-only commits have also been verified green on `main`.
+> Claims are limited to deterministic fixture/controller/UI evidence; no real Vite/package
+> install/agent control/physical ARM64 claims.
 
 [![verify](https://github.com/IamFILINT/pocketdev/actions/workflows/verify.yml/badge.svg)](https://github.com/IamFILINT/pocketdev/actions/workflows/verify.yml)
 [![android-emulator](https://github.com/IamFILINT/pocketdev/actions/workflows/android-emulator.yml/badge.svg)](https://github.com/IamFILINT/pocketdev/actions/workflows/android-emulator.yml)
