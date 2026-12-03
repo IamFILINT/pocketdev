@@ -728,3 +728,21 @@
   `native-runtime-ci` 46738164395.
 - Limits remain explicit: deterministic loopback fixture/controller/UI evidence only; no
   real Vite binary/package install/agent control/physical ARM64 claims.
+
+## Session 28 — 2026-12-02
+
+### Markdown/SEO reconciliation and CI flake observation
+- Audited all PocketDev Markdown; reconciled stale M9 "planned/not started" text and
+  cleaned duplicate risk IDs. Updated `README.md`, `SESSION_NOTES.md`,
+  `MILESTONE_8_5.md`, `IMPLEMENTATION_ROADMAP.md`, `RISK_REGISTER.md`; committed
+  `75f12c2` and pushed to `main`.
+- SEO/metadata: rewrote README headline/intro for discoverability, added a Key Features
+  section, and updated the GitHub description plus topics (`android-development`,
+  `developer-tools`, `code-editor`, `terminal-emulator`, `git-client`,
+  `on-device-development`, `mobile-ide`); committed `c176be8`.
+- Transient failure: `android-emulator` API 36 run `46749333103` on `75f12c2` timed out
+  in `AgentWorkspaceViewModelTest.switchingProjectsWhileAgentIsIdleDoesNotRetargetServerUntilRestart`.
+  The same code (README-only delta) passed API 29+36 on `c176be8` (`46751358451`);
+  no test was changed, skipped, or weakened. This is tracked under R8 flaky-await risk.
+- Required CI green on `main` at `c176be8`: `verify` `46751358686`,
+  `android-emulator` `46751358451` (API 29+36), `native-runtime-ci` `46751358573`.
