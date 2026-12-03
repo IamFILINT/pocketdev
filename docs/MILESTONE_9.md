@@ -1,8 +1,8 @@
 # PocketDev — Milestone 9: Preview and development servers
 
 **Base:** Milestones 8 and 8.5 merged (`5f8196c`, `1bfac19`), post-merge test-race fix `93b02ab`, final verified `main` at `561a1ca`.
-**Branch:** planned in docs; implementation is delivered on `main` as small commits after approval gates were resolved.
-**Status:** merged to `main` via PR #44 (`08ad231`). CI evidence recorded below; claims remain limited to CI-evidenced loopback/fixture behavior.
+**Branch:** `feat/m9-dev-server-preview` (PR #44).
+**Status:** merged to `main` via PR #44 at `08ad231` (head `a285017`). CI evidence recorded below; claims remain limited to CI-evidenced loopback/fixture behavior.
 
 ## Goal
 

@@ -88,7 +88,7 @@ and [`docs/TESTING.md`](docs/TESTING.md) for exactly what CI proves (and does no
 
 See [`docs/IMPLEMENTATION_ROADMAP.md`](docs/IMPLEMENTATION_ROADMAP.md) for the live
 roadmap, [`docs/MILESTONE_8_5.md`](docs/MILESTONE_8_5.md) for the completed M8.5 fixes and
-evidence status, [`docs/MILESTONE_9.md`](docs/MILESTONE_9.md) for the planned next milestone,
+evidence status, [`docs/MILESTONE_9.md`](docs/MILESTONE_9.md) for the completed M9 scope and evidence,
 [`docs/RISK_REGISTER.md`](docs/RISK_REGISTER.md) for open risks, and `SESSION_NOTES.md`
 for working notes. [`docs/PROJECT_AUDIT.md`](docs/PROJECT_AUDIT.md)
 is a historical Milestone 0 snapshot. [`docs/CI_CD.md`](docs/CI_CD.md) describes the
