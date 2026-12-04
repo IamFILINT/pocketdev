@@ -138,3 +138,15 @@ New tests:
 - `app/src/androidTest/java/dev/pocketdev/NavigationTest.kt` — dashboard to Servers route.
 
 CI-found defects fixed before merge: bounded log-tail test budget (`3cd7480`); fake-process test accepted `Exited` after detected listen (`a285017`). Remaining limits: WebView preview loopback-only with JS disabled; integration proves deterministic fixture/controller/UI path, not real Vite/runtime binary execution; no package install/dependency setup; no physical ARM64 claims.
+
+## Milestone 10 reconciliation
+
+M10 implementation is on `feat/m10-security-packaging`; PR-head CI evidence is pending.
+
+Added:
+- `app/src/androidTest/java/dev/pocketdev/M10PerformanceBaselineTest.kt` — instrumentation launch-to-resumed timing, process PSS, and app-private storage records. No timing/memory threshold is asserted; values are baselines only.
+- `verify.yml` records the debug APK size (`apk-size-debug.txt`).
+- `android-emulator.yml` captures `M10_BENCH` logcat records per API and uploads them as artifacts.
+- `release.yml` builds a signed RC from protected Environment secrets, verifies the signature with `apksigner`, emits `sha256sums.txt`, records APK size, and uploads notices/license with the APK.
+
+Known limits: release-candidate execution requires the owner to configure the protected `release` Environment and four secrets; until then the workflow fails closed. Cold-start timing is an instrumentation observation, not a true process-cold start, and remains emulator-only. No physical ARM64 claim is added.

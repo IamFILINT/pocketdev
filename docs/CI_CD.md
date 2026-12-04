@@ -119,9 +119,16 @@ and project switching. This is x86_64 evidence only and does not close ARM64 ris
 - Branch-protection status is unchanged from the dated baseline below; CI evidence is
   recorded here, but merge enforcement is not claimed.
 
-### Planned (later milestones)
+### Release candidate (Milestone 10)
 
-- `release.yml` — signed APK + GitHub Release, gated on approved tags/dispatch.
+- `release.yml` — builds a signed release candidate, verifies it with `apksigner`,
+  emits `sha256sums.txt`, records APK size, and uploads `THIRD_PARTY_NOTICES.md`,
+  `NOTICE`, and `LICENSE`. It runs on approved `v*` tags or manual dispatch inside the
+  protected `release` Environment and fails closed when signing secrets are absent.
+- Publishing a tag and a draft GitHub Release remains Milestone 11.
+- `verify.yml` also records the debug APK size in `apk-size-debug.txt`.
+- `android-emulator.yml` captures `M10_BENCH` cold-start/memory/storage records per API
+  and uploads them as artifacts; they are emulator-only baselines, not device claims.
 
 ## Branch protection (manual repository setting)
 
@@ -166,13 +173,18 @@ every pin bump is a reviewed PR with passing CI (master prompt §5.2E, §9.4).
 - No secrets in source; signing via GitHub Environment secrets.
 - No `pull_request_target` checkouts of untrusted PR code.
 
-## Secrets (not yet set)
+## Release secrets (owner action; values never committed)
 
-Documented for release (values never committed):
-- `ANDROID_KEYSTORE_BASE64`
+Set these in the protected `release` Environment before relying on `release.yml`:
+- `ANDROID_KEYSTORE_BASE64` — base64 of the dedicated release keystore
 - `ANDROID_KEYSTORE_PASSWORD`
 - `ANDROID_KEY_ALIAS`
 - `ANDROID_KEY_PASSWORD`
+
+The workflow decodes the keystore into `$RUNNER_TEMP` with `umask 077`, passes the path
+and credentials only as environment variables, and fails before building if any value is
+missing. The optional repository variable `POCKETDEV_VERSION_CODE` supplies the default
+`versionCode`; a manual dispatch can override version name/code.
 
 ## Reproducibility
 

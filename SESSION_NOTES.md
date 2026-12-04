@@ -761,3 +761,20 @@
 - Approval gates remain open: project license, signing-key custody, secret scope,
   distribution surface, version mapping, minification, performance scope, and security
   review depth.
+
+## Session 30 — 2026-12-04
+
+### Milestone 10 implementation
+- Recorded approved M10 decisions: Apache-2.0 own-code license, new dedicated keystore in
+  a protected `release` Environment, draft-Release distribution target (publication stays
+  M11), R8 disabled, size/start/memory/storage baseline-only measurements.
+- Added `LICENSE`, `NOTICE`, `THIRD_PARTY_NOTICES.md`; updated license inventory/README.
+- Added environment-driven release signing and tag/dispatch-gated `release.yml` with
+  `apksigner verify`, `sha256sums.txt`, APK size, and notice/license artifacts. The
+  workflow fails closed until the owner configures the four release secrets.
+- Added `M10PerformanceBaselineTest` (launch timing, PSS, app-private storage, no
+  thresholds) plus debug APK size capture and per-API `M10_BENCH` log artifacts.
+- Completed `docs/M10_SECURITY_REVIEW.md`; hardened the M9 WebView with file/content
+  access denial and mixed-content blocking, and made the cleartext-deny base config
+  explicit. Added R36–R38 for signing, release artifacts, and CVE-scan gaps.
+- No local build/test was run; verification is PR-head GitHub Actions only.

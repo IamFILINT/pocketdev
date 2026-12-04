@@ -198,13 +198,13 @@ Physical ARM64 `pkg`/`git` execution remains the accepted R1 gap.
 
 ## Milestone 10 — Security, performance, and packaging
 
-- [x] Plan drafted with approval gates open (`docs/MILESTONE_10.md`)
-- [ ] License and release-signing decisions resolved
-- [ ] CI-only release signing and tag/dispatch-gated RC workflow
-- [ ] Signed RC APK, checksums, and third-party notices verified in CI
-- [ ] Size/startup/memory/storage baselines recorded with limits
-- [ ] Security review completed and residual risks documented
+- [x] Plan drafted and approval gates resolved (`docs/MILESTONE_10.md`)
+- [x] Apache-2.0 `LICENSE`/`NOTICE` and third-party notices recorded
+- [x] CI-only release signing and tag/dispatch-gated RC workflow implemented
+- [ ] Signed RC APK, checksums, and signature verified in CI (secrets owner action)
+- [x] Debug APK size, launch/memory/storage instrumentation records added
+- [x] Security review completed (`docs/M10_SECURITY_REVIEW.md`); residual risks recorded
 - [ ] Required PR-head CI green and merge approved
 
 **Specification:** [docs/MILESTONE_10.md](MILESTONE_10.md).
-**Status:** planned; approval gates are open. No M10 implementation has started.
+**Status:** implemented on `feat/m10-security-packaging`; PR-head CI evidence pending.

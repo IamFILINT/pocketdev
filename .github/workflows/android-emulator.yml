@@ -67,7 +67,13 @@ jobs:
           emulator-options: >-
             -no-window -gpu swiftshader_indirect -no-snapshot -no-boot-anim
             -camera-back none -camera-front none
-          script: set -o pipefail && ./gradlew --no-daemon --stacktrace connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.notClass=dev.pocketdev.TerminalViewModelTest,dev.pocketdev.PtyReliabilityTest 2>&1 | tee emulator-test.log
+          script: |
+            set -o pipefail
+            set +e
+            ./gradlew --no-daemon --stacktrace connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.notClass=dev.pocketdev.TerminalViewModelTest,dev.pocketdev.PtyReliabilityTest 2>&1 | tee emulator-test.log
+            status=$?
+            adb logcat -d -s M10_BENCH:I > m10-performance-API${{ matrix.api-level }}.log || true
+            exit "$status"
 
       - name: Upload instrumentation test reports
         if: always()
@@ -100,5 +106,14 @@ jobs:
         with:
           name: emulator-test-log-API${{ matrix.api-level }}
           path: emulator-test.log
+          if-no-files-found: ignore
+          retention-days: 14
+
+      - name: Upload M10 performance records
+        if: always()
+        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4  # actions/upload-artifact v5
+        with:
+          name: m10-performance-API${{ matrix.api-level }}
+          path: m10-performance-API${{ matrix.api-level }}.log
           if-no-files-found: ignore
           retention-days: 14

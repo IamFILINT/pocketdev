@@ -5,9 +5,9 @@
 
 ## PocketDev's own code
 
-License not yet chosen. Decision deferred until the license implications of bundling
-Termux components (GPLv3) and OpenCode Bionic are analyzed. Do not label the app with
-a license until that review is complete.
+Apache-2.0 (decided in Milestone 10). See `LICENSE` and `NOTICE`. This applies only to
+PocketDev's own source; downloaded runtime components keep their own licenses and are
+inventoried below and in `THIRD_PARTY_NOTICES.md`.
 
 ## Current dependencies (Milestone 1)
 

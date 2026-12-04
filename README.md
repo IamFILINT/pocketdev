@@ -30,7 +30,7 @@ PocketDev is an open-source Android app for on-device software development. It p
 | 8 — Package manager and Git | Done: PR #42 merged at `5f8196c`; final PR CI green (`verify` 46160015000, `android-emulator` 46160015024, `native-runtime-ci` 46160015006) |
 | 8.5 — Reliability and integrity | Done: PR #43 merged at `1bfac19`; post-merge race fix `93b02ab`; `main` CI green (`verify` 46277195127/46278410571, `android-emulator` 46277195118/46278410503, `native-runtime-ci` 46277195208/46278410500) |
 | 9 — Preview and dev servers | Done: PR #44 merged at `08ad231` (head `a285017`); verify/android-emulator/native-runtime-ci green |
-| 10 — Security, performance, packaging | Planning: approval gates open (`docs/MILESTONE_10.md`) |
+| 10 — Security, performance, packaging | In progress: Apache-2.0, CI signing, perf baselines, security review (PR pending) |
 
 ## Key Features
 
@@ -97,6 +97,7 @@ build/test/release pipeline.
 
 ## License
 
-Not chosen yet. The inventory (`docs/LICENSE_INVENTORY.md`) shows no GPLv3
-component is required by the decided strategy (ADR-0001), but the final license
-decision is still open.
+PocketDev's own code is licensed under the [Apache License 2.0](LICENSE). See
+[`NOTICE`](NOTICE) and [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) for
+attribution. Downloaded runtime components keep their own licenses and are not
+bundled in the APK; see [`docs/LICENSE_INVENTORY.md`](docs/LICENSE_INVENTORY.md).
