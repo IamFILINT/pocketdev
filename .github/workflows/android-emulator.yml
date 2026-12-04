@@ -56,15 +56,6 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
 
-      - name: Record clean-install storage baseline
-        run: |
-          set -euo pipefail
-          ./gradlew --no-daemon --stacktrace :app:assembleDebug
-          adb install -r app/build/outputs/apk/debug/app-debug.apk
-          adb shell pm clear dev.pocketdev
-          KB=$(adb shell run-as dev.pocketdev du -sk . | awk '{print $1}')
-          echo "M10_STORAGE_CLEAN api=${{ matrix.api-level }} bytes=$((KB * 1024)) clean-install-emulator-only" | tee m10-storage-API${{ matrix.api-level }}.log
-
       - name: Run instrumentation tests
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d  # v2
         with:
@@ -76,8 +67,7 @@ jobs:
           emulator-options: >-
             -no-window -gpu swiftshader_indirect -no-snapshot -no-boot-anim
             -camera-back none -camera-front none
-          script: |
-            bash -o pipefail -c './gradlew --no-daemon --stacktrace connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.notClass=dev.pocketdev.TerminalViewModelTest,dev.pocketdev.PtyReliabilityTest 2>&1 | tee emulator-test.log'; status=$?; adb logcat -d -s M10_BENCH:I > m10-performance-API${{ matrix.api-level }}.log || true; exit $status
+          script: bash scripts/ci/emulator-tests.sh ${{ matrix.api-level }}
 
       - name: Upload instrumentation test reports
         if: always()
