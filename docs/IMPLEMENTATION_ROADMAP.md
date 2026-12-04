@@ -207,4 +207,4 @@ Physical ARM64 `pkg`/`git` execution remains the accepted R1 gap.
 - [x] Required PR-head CI green; merge approved (awaiting explicit approval)
 
 **Specification:** [docs/MILESTONE_10.md](MILESTONE_10.md).
-**Status:** implemented on `feat/m10-security-packaging`; PR #45 head `cd988ef` green.
+**Status:** implemented on `feat/m10-security-packaging`; PR #45 green (baselines run `cd988ef`; latest docs-only head verified green).

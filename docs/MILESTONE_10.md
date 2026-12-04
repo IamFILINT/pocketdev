@@ -109,7 +109,7 @@ what the CI environment can prove.
 
 | Item | Evidence |
 | --- | --- |
-| PR | #45 (`cd988ef`) |
+| PR | #45 (baselines evidence `cd988ef`; latest docs-only head verified green) |
 | `verify` | run 47280887596 / 47280879215 (success) |
 | `android-emulator` API 29/36 | run 47280887754 / 47280879117 (success; m10-baselines artifacts) |
 | `native-runtime-ci` | run 47280887735 / 47280879196 (success) |
