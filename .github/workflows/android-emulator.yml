@@ -68,12 +68,7 @@ jobs:
             -no-window -gpu swiftshader_indirect -no-snapshot -no-boot-anim
             -camera-back none -camera-front none
           script: |
-            set -o pipefail
-            set +e
-            ./gradlew --no-daemon --stacktrace connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.notClass=dev.pocketdev.TerminalViewModelTest,dev.pocketdev.PtyReliabilityTest 2>&1 | tee emulator-test.log
-            status=$?
-            adb logcat -d -s M10_BENCH:I > m10-performance-API${{ matrix.api-level }}.log || true
-            exit "$status"
+            bash -o pipefail -c './gradlew --no-daemon --stacktrace connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.notClass=dev.pocketdev.TerminalViewModelTest,dev.pocketdev.PtyReliabilityTest 2>&1 | tee emulator-test.log'; status=$?; adb logcat -d -s M10_BENCH:I > m10-performance-API${{ matrix.api-level }}.log || true; exit $status
 
       - name: Upload instrumentation test reports
         if: always()
