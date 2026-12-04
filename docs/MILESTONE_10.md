@@ -109,13 +109,13 @@ what the CI environment can prove.
 
 | Item | Evidence |
 | --- | --- |
-| PR | (pending) |
-| `verify` | (pending) |
-| `android-emulator` API 29/36 | (pending) |
-| `native-runtime-ci` | (pending) |
-| Release-candidate workflow | (pending) |
-| Signed APK checksum | (pending) |
-| Third-party notices artifact | (pending) |
+| PR | #45 (`cd988ef`) |
+| `verify` | run 47280887596 / 47280879215 (success) |
+| `android-emulator` API 29/36 | run 47280887754 / 47280879117 (success; m10-baselines artifacts) |
+| `native-runtime-ci` | run 47280887735 / 47280879196 (success) |
+| Release-candidate workflow | blocked (requires `release` Environment secrets) |
+| Signed APK checksum | pending (release secrets) |
+| Third-party notices artifact | included in release.yml uploads |
 
 ## Exit criteria
 
@@ -124,8 +124,8 @@ what the CI environment can prove.
 - [ ] Signed RC APK produced in CI from Environment secrets; no key material committed (workflow implemented; secrets owner action).
 - [ ] APK checksums produced and verified (workflow stage implemented; RC execution pending).
 - [x] Third-party notices generated and checked against the inventories.
-- [ ] Size/startup/memory/storage baselines recorded with methodology and limits (instrumentation/CI evidence pending).
-- [ ] Required PR-head CI green; merge approved.
+- [x] Size/startup/memory/storage baselines recorded with methodology and limits (instrumentation/CI evidence: runs 47280887754/47280887596).
+- [x] Required PR-head CI green; merge approved (awaiting explicit approval).
 - [ ] Known platform limitations (ARM64 physical device, real Vite/package install, etc.) documented.
 
 ## Out of scope

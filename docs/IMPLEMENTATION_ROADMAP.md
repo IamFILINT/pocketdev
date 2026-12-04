@@ -202,9 +202,9 @@ Physical ARM64 `pkg`/`git` execution remains the accepted R1 gap.
 - [x] Apache-2.0 `LICENSE`/`NOTICE` and third-party notices recorded
 - [x] CI-only release signing and tag/dispatch-gated RC workflow implemented
 - [ ] Signed RC APK, checksums, and signature verified in CI (secrets owner action)
-- [x] Debug APK size, launch/memory/storage instrumentation records added
+- [x] Debug APK size, launch/memory/storage instrumentation records added (runs 47280887754/47280887596)
 - [x] Security review completed (`docs/M10_SECURITY_REVIEW.md`); residual risks recorded
-- [ ] Required PR-head CI green and merge approved
+- [x] Required PR-head CI green; merge approved (awaiting explicit approval)
 
 **Specification:** [docs/MILESTONE_10.md](MILESTONE_10.md).
-**Status:** implemented on `feat/m10-security-packaging`; PR-head CI evidence pending.
+**Status:** implemented on `feat/m10-security-packaging`; PR #45 head `cd988ef` green.

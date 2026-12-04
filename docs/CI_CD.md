@@ -127,8 +127,7 @@ and project switching. This is x86_64 evidence only and does not close ARM64 ris
   protected `release` Environment and fails closed when signing secrets are absent.
 - Publishing a tag and a draft GitHub Release remains Milestone 11.
 - `verify.yml` also records the debug APK size in `apk-size-debug.txt`.
-- `android-emulator.yml` captures `M10_BENCH` cold-start/memory/storage records per API
-  and uploads them as artifacts; they are emulator-only baselines, not device claims.
+- `android-emulator.yml` captures `M10_BENCH` cold-start/memory records and a clean-install storage baseline (via `scripts/ci/emulator-tests.sh`) per API, uploading both as artifacts; they are emulator-only baselines, not device claims.
 
 ## Branch protection (manual repository setting)
 

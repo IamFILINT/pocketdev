@@ -763,6 +763,7 @@
   review depth.
 
 ## Session 30 — 2026-12-04
+- M10 docs evidence finalized; all required CI green; release secrets owner action pending.
 
 ### Milestone 10 implementation
 - Recorded approved M10 decisions: Apache-2.0 own-code license, new dedicated keystore in
