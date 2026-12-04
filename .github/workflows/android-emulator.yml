@@ -56,6 +56,15 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
 
+      - name: Record clean-install storage baseline
+        run: |
+          set -euo pipefail
+          ./gradlew --no-daemon --stacktrace :app:assembleDebug
+          adb install -r app/build/outputs/apk/debug/app-debug.apk
+          adb shell pm clear dev.pocketdev
+          KB=$(adb shell run-as dev.pocketdev du -sk . | awk '{print $1}')
+          echo "M10_STORAGE_CLEAN api=${{ matrix.api-level }} bytes=$((KB * 1024)) clean-install-emulator-only" | tee m10-storage-API${{ matrix.api-level }}.log
+
       - name: Run instrumentation tests
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d  # v2
         with:
@@ -108,7 +117,9 @@ jobs:
         if: always()
         uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4  # actions/upload-artifact v5
         with:
-          name: m10-performance-API${{ matrix.api-level }}
-          path: m10-performance-API${{ matrix.api-level }}.log
+          name: m10-baselines-API${{ matrix.api-level }}
+          path: |
+            m10-performance-API${{ matrix.api-level }}.log
+            m10-storage-API${{ matrix.api-level }}.log
           if-no-files-found: ignore
           retention-days: 14

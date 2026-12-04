@@ -772,8 +772,9 @@
 - Added environment-driven release signing and tag/dispatch-gated `release.yml` with
   `apksigner verify`, `sha256sums.txt`, APK size, and notice/license artifacts. The
   workflow fails closed until the owner configures the four release secrets.
-- Added `M10PerformanceBaselineTest` (launch timing, PSS, app-private storage, no
-  thresholds) plus debug APK size capture and per-API `M10_BENCH` log artifacts.
+- Added `M10PerformanceBaselineTest` (launch timing and PSS, no thresholds), a
+  clean-install app-data size step, debug APK size capture, and per-API `M10_BENCH`
+  log artifacts.
 - Completed `docs/M10_SECURITY_REVIEW.md`; hardened the M9 WebView with file/content
   access denial and mixed-content blocking, and made the cleartext-deny base config
   explicit. Added R36–R38 for signing, release artifacts, and CVE-scan gaps.

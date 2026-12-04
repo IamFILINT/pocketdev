@@ -144,9 +144,9 @@ CI-found defects fixed before merge: bounded log-tail test budget (`3cd7480`); f
 M10 implementation is on `feat/m10-security-packaging`; PR-head CI evidence is pending.
 
 Added:
-- `app/src/androidTest/java/dev/pocketdev/M10PerformanceBaselineTest.kt` — instrumentation launch-to-resumed timing, process PSS, and app-private storage records. No timing/memory threshold is asserted; values are baselines only.
+- `app/src/androidTest/java/dev/pocketdev/M10PerformanceBaselineTest.kt` — instrumentation launch-to-resumed timing and process PSS records. No timing/memory threshold is asserted; values are baselines only.
 - `verify.yml` records the debug APK size (`apk-size-debug.txt`).
-- `android-emulator.yml` captures `M10_BENCH` logcat records per API and uploads them as artifacts.
+- `android-emulator.yml` captures `M10_BENCH` logcat records per API, records a clean-install app-data size with `run-as`/`du`, and uploads both as artifacts.
 - `release.yml` builds a signed RC from protected Environment secrets, verifies the signature with `apksigner`, emits `sha256sums.txt`, records APK size, and uploads notices/license with the APK.
 
 Known limits: release-candidate execution requires the owner to configure the protected `release` Environment and four secrets; until then the workflow fails closed. Cold-start timing is an instrumentation observation, not a true process-cold start, and remains emulator-only. No physical ARM64 claim is added.

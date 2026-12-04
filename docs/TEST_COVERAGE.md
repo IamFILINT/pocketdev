@@ -114,7 +114,7 @@ Maintained per the mandatory testing policy ([section 10](TESTING_POLICY.md#10-t
 | DevServerScreen + nav | dashboard shortcut opens Servers screen; start/stop/preview controls render | instrumentation | `app/src/androidTest/.../NavigationTest.kt`, `DevServerLoopbackIntegrationTest.kt` | android-emulator | Verified (PR #44, head a285017; android-emulator 46735245960/46735234337, API 29+36) |
 | DevServerLoopbackIntegrationTest | deterministic loopback server detected, preview URL validated, HTTP reachable, stop transitions state, non-loopback preview rejected | instrumentation | `app/src/androidTest/.../DevServerLoopbackIntegrationTest.kt` | android-emulator | Verified (PR #44, head a285017; android-emulator 46735245960/46735234337, API 29+36) |
 | Dashboard → Packages/Git navigation | both hidden dashboard shortcuts open their routes | instrumentation | `app/src/androidTest/.../NavigationTest.kt` | android-emulator | Verified (PR #42) |
-| M10PerformanceBaselineTest | instrumentation launch-to-resumed timing, PSS memory, app-private storage records; no threshold assertions | instrumentation | `app/src/androidTest/.../M10PerformanceBaselineTest.kt` | android-emulator | Pending (PR head CI) |
+| M10PerformanceBaselineTest | instrumentation launch-to-resumed timing and PSS memory records; no threshold assertions; clean-install app-data size recorded by the workflow | instrumentation + CI | `app/src/androidTest/.../M10PerformanceBaselineTest.kt`, `.github/workflows/android-emulator.yml` | android-emulator | Partial: launch/PSS verified (PR #45 head `14efe57`, runs 47279273673/47279264748); clean-install storage pending next push |
 
 ## Packaging and release (`release-candidate`)
 
