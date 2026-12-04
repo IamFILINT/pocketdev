@@ -114,6 +114,17 @@ Maintained per the mandatory testing policy ([section 10](TESTING_POLICY.md#10-t
 | DevServerScreen + nav | dashboard shortcut opens Servers screen; start/stop/preview controls render | instrumentation | `app/src/androidTest/.../NavigationTest.kt`, `DevServerLoopbackIntegrationTest.kt` | android-emulator | Verified (PR #44, head a285017; android-emulator 46735245960/46735234337, API 29+36) |
 | DevServerLoopbackIntegrationTest | deterministic loopback server detected, preview URL validated, HTTP reachable, stop transitions state, non-loopback preview rejected | instrumentation | `app/src/androidTest/.../DevServerLoopbackIntegrationTest.kt` | android-emulator | Verified (PR #44, head a285017; android-emulator 46735245960/46735234337, API 29+36) |
 | Dashboard → Packages/Git navigation | both hidden dashboard shortcuts open their routes | instrumentation | `app/src/androidTest/.../NavigationTest.kt` | android-emulator | Verified (PR #42) |
+| M10PerformanceBaselineTest | instrumentation launch-to-resumed timing and PSS memory records; no threshold assertions; clean-install app-data size recorded by the workflow | instrumentation + CI | `app/src/androidTest/.../M10PerformanceBaselineTest.kt`, `scripts/ci/emulator-tests.sh` | android-emulator | Verified (PR #45 head `cd988ef`; API 29: launch 260ms, PSS 131 MB; API 36: launch 451ms, PSS 178 MB; clean-install storage 8 KB; runs 47280887754/47280879117) |
+
+## Packaging and release (`release-candidate`)
+
+| Item | Expected behavior | Test type | Location | Workflow | Status |
+| --- | --- | --- | --- | --- | --- |
+| CI release signing | signed release APK from protected `release` Environment secrets; fails closed when secrets are absent | CI build | `.github/workflows/release.yml`, `app/build.gradle.kts` | release-candidate | Pending (owner configures secrets; tag/dispatch run) |
+| APK checksums | `sha256sums.txt` produced for the signed RC APK | CI packaging | `.github/workflows/release.yml` | release-candidate | Pending (tag/dispatch run) |
+| Signature verification | `apksigner verify` accepts the RC APK and prints certificate evidence | CI packaging | `.github/workflows/release.yml` | release-candidate | Pending (tag/dispatch run) |
+| Third-party notices | `THIRD_PARTY_NOTICES.md`, `NOTICE`, and `LICENSE` attached with RC artifacts | CI packaging | `.github/workflows/release.yml` | release-candidate | Pending (tag/dispatch run) |
+| Debug APK size | debug APK byte size recorded in `apk-size-debug.txt` | CI packaging | `.github/workflows/verify.yml` | verify | Pending (PR head CI) |
 
 ## Native payloads (static, x86_64 runner)
 

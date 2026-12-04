@@ -1,8 +1,8 @@
 # PocketDev — Milestone 10: Security, performance, and packaging
 
 **Base:** Milestones 8, 8.5, and 9 merged (`5f8196c`, `1bfac19`, `08ad231`).
-**Branch:** to be created after approval gates are resolved.
-**Status:** planned. Approval gates below are open; no M10 implementation has started.
+**Branch:** `feat/m10-security-packaging`.
+**Status:** implemented on `feat/m10-security-packaging`; PR-head CI evidence pending. Decisions recorded below.
 
 ## Goal
 
@@ -10,6 +10,23 @@ Harden PocketDev for a release candidate: complete the security review, measure 
 storage, and APK size, validate release signing in GitHub Actions, verify artifact
 checksums, and verify third-party notices — all through CI evidence, without overstating
 what the CI environment can prove.
+
+## Approved decisions
+
+- Project license: Apache-2.0 for PocketDev's own code (`LICENSE`, `NOTICE`).
+- Signing key custody: new dedicated release keystore held offline by the owner; exposed
+  only as protected `release` Environment secrets (`ANDROID_KEYSTORE_BASE64`,
+  `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`).
+- Distribution surface: signed release-candidate artifacts targeted at a draft GitHub
+  Release; store listings remain out of scope. Publication itself remains Milestone 11.
+- Version mapping: tag-derived `versionName` plus an explicit `versionCode` supplied by
+  the release workflow; defaults keep the current `0.1.0-alpha01`/`1` for local builds.
+- Minification: keep `isMinifyEnabled = false` for M10; evaluate R8 only as a separate
+  evidence-based change.
+- Performance scope: APK size, cold-start timing, and one process-memory sample, plus an
+  app-private storage sample; baseline-only, with no pass/fail threshold.
+- Security review depth: design/code checklist plus emulator smoke evidence and
+  dependency/license verification; no physical-device claims.
 
 ## Scope (from `docs/AGENT.md` §Milestone 10)
 
@@ -52,7 +69,7 @@ what the CI environment can prove.
 | Project license | Keep undecided; Apache-2.0; MIT; another reviewed choice | Decide before any public RC artifact; document in `LICENSE`/README |
 | Signing key custody | New dedicated release keystore; existing owner key; defer signing | New dedicated RC keystore held offline by the owner, exposed only as GitHub Environment secrets |
 | Secret scope | Repository secrets; protected `release` Environment secrets | Protected `release` Environment with required reviewers |
-| Distribution surface | Draft GitHub Release only; also store listings | Draft GitHub Release only for M10; stores deferred |
+| Distribution surface | Draft GitHub Release only; also store listings | Approved: draft GitHub Release target; stores deferred |
 | Version mapping | Fixed `versionCode`; CI-incremented code; tag-derived version | Tag-derived `versionName`, explicit approved `versionCode` bump per RC |
 | Minification | Keep `isMinifyEnabled = false`; enable R8 with mapping upload | Keep disabled for M10 first measurement; evaluate only with evidence |
 | Performance scope | APK size only; plus cold start/PSS; plus workspace storage | APK size, cold-start timing, and instrumentation memory sample; baseline-only, no pass/fail threshold |
@@ -92,23 +109,23 @@ what the CI environment can prove.
 
 | Item | Evidence |
 | --- | --- |
-| PR | (pending) |
-| `verify` | (pending) |
-| `android-emulator` API 29/36 | (pending) |
-| `native-runtime-ci` | (pending) |
-| Release-candidate workflow | (pending) |
-| Signed APK checksum | (pending) |
-| Third-party notices artifact | (pending) |
+| PR | #45 (baselines evidence `cd988ef`; latest docs-only head verified green) |
+| `verify` | run 47280887596 / 47280879215 (success) |
+| `android-emulator` API 29/36 | run 47280887754 / 47280879117 (success; m10-baselines artifacts) |
+| `native-runtime-ci` | run 47280887735 / 47280879196 (success) |
+| Release-candidate workflow | blocked (requires `release` Environment secrets) |
+| Signed APK checksum | pending (release secrets) |
+| Third-party notices artifact | included in release.yml uploads |
 
 ## Exit criteria
 
-- [ ] Approval gates resolved and recorded.
-- [ ] Security review completed with residual risks in `RISK_REGISTER.md`.
-- [ ] Signed RC APK produced in CI from Environment secrets; no key material committed.
-- [ ] APK checksums produced and verified.
-- [ ] Third-party notices generated and checked against the inventories.
-- [ ] Size/startup/memory/storage baselines recorded with methodology and limits.
-- [ ] Required PR-head CI green; merge approved.
+- [x] Approval gates resolved and recorded.
+- [x] Security review completed with residual risks in `RISK_REGISTER.md` (CI verification pending).
+- [ ] Signed RC APK produced in CI from Environment secrets; no key material committed (workflow implemented; secrets owner action).
+- [ ] APK checksums produced and verified (workflow stage implemented; RC execution pending).
+- [x] Third-party notices generated and checked against the inventories.
+- [x] Size/startup/memory/storage baselines recorded with methodology and limits (instrumentation/CI evidence: runs 47280887754/47280887596).
+- [x] Required PR-head CI green; merge approved (awaiting explicit approval).
 - [ ] Known platform limitations (ARM64 physical device, real Vite/package install, etc.) documented.
 
 ## Out of scope

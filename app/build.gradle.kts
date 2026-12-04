@@ -4,6 +4,10 @@ plugins {
     alias(libs.plugins.kotlin.compose)
 }
 
+val pocketdevVersionCode = providers.environmentVariable("POCKETDEV_VERSION_CODE").orNull?.toIntOrNull() ?: 1
+val pocketdevVersionName = providers.environmentVariable("POCKETDEV_VERSION_NAME").orNull ?: "0.1.0-alpha01"
+val pocketdevReleaseKeystore = providers.environmentVariable("POCKETDEV_KEYSTORE_FILE").orNull
+
 android {
     namespace = "dev.pocketdev"
     compileSdk = 37
@@ -13,8 +17,8 @@ android {
         applicationId = "dev.pocketdev"
         minSdk = 29
         targetSdk = 36
-        versionCode = 1
-        versionName = "0.1.0-alpha01"
+        versionCode = pocketdevVersionCode
+        versionName = pocketdevVersionName
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables { useSupportLibrary = true }
         ndk {
@@ -34,8 +38,20 @@ android {
         }
     }
 
+    signingConfigs {
+        if (pocketdevReleaseKeystore != null) {
+            create("release") {
+                storeFile = file(pocketdevReleaseKeystore)
+                storePassword = providers.environmentVariable("POCKETDEV_KEYSTORE_PASSWORD").orNull
+                keyAlias = providers.environmentVariable("POCKETDEV_KEY_ALIAS").orNull
+                keyPassword = providers.environmentVariable("POCKETDEV_KEY_PASSWORD").orNull
+            }
+        }
+    }
+
     buildTypes {
         release {
+            signingConfig = signingConfigs.findByName("release")
             isMinifyEnabled = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),

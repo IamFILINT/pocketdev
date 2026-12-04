@@ -72,11 +72,21 @@ jobs:
           if-no-files-found: ignore
           retention-days: 14
 
+      - name: Record debug APK size
+        if: success()
+        run: |
+          set -euo pipefail
+          APK=$(find app/build/outputs/apk/debug -maxdepth 1 -name '*.apk' | head -n 1)
+          test -n "$APK"
+          stat -c '%n %s bytes' "$APK" | tee apk-size-debug.txt
+
       - name: Upload debug APK
         if: success()
         uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4  # actions/upload-artifact v5
         with:
           name: pocketdev-debug-apk
-          path: app/build/outputs/apk/debug/*.apk
+          path: |
+            app/build/outputs/apk/debug/*.apk
+            apk-size-debug.txt
           if-no-files-found: error
           retention-days: 14

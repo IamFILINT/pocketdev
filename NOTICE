@@ -1,0 +1,11 @@
+PocketDev
+Copyright 2026 PocketDev contributors
+
+This product includes software developed by the PocketDev contributors and
+third-party components listed in THIRD_PARTY_NOTICES.md.
+
+PocketDev's own source code is licensed under the Apache License, Version 2.0.
+See LICENSE for the full license text.
+
+Third-party components that are downloaded at runtime are not bundled in the
+APK unless explicitly stated in THIRD_PARTY_NOTICES.md.

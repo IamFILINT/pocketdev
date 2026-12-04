@@ -1,6 +1,7 @@
 package dev.pocketdev.ui.devserver
 
 import android.webkit.WebResourceRequest
+import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.compose.foundation.clickable
@@ -114,6 +115,9 @@ fun DevServerScreen(
                                 }
                                 settings.javaScriptEnabled = false
                                 settings.domStorageEnabled = false
+                                settings.allowFileAccess = false
+                                settings.allowContentAccess = false
+                                settings.mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
                                 loadUrl(url)
                             }
                         },
