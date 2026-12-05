@@ -69,13 +69,14 @@ class OpenCodeController(
 
     fun provision(apiLevel: Int = Build.VERSION.SDK_INT): AgentState {
         val artifact = OpenCodePins.aarch64
-        val result = if (apiLevel < artifact.minApiLevel) {
-            AgentState.Failed("OpenCode Bionic requires API ${artifact.minApiLevel}+ (device is $apiLevel)")
+        val result: AgentState
+        if (apiLevel < artifact.minApiLevel) {
+            result = AgentState.Failed("OpenCode Bionic requires API ${artifact.minApiLevel}+ (device is $apiLevel)")
         } else if (RuntimeController.abiFor(Build.SUPPORTED_ABIS.toList()) != artifact.abi) {
-            AgentState.Failed("OpenCode Bionic is only built for ${artifact.abi.ndkAbi}")
+            result = AgentState.Failed("OpenCode Bionic is only built for ${artifact.abi.ndkAbi}")
         } else {
             diagnostics.log("opencode", "provision_start")
-            installer.install(artifact)
+            result = installer.install(artifact)
             diagnostics.log("opencode", "provision_done")
         }
         if (result is AgentState.Failed) {

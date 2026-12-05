@@ -3,7 +3,6 @@ package dev.pocketdev.diagnostics
 import android.content.Context
 import dev.pocketdev.core.diagnostics.InMemoryDiagnosticsLogger
 import java.io.File
-import java.io.IOException
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale

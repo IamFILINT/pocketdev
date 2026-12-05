@@ -111,6 +111,9 @@ class AppContainer(
     /** Android-side runtime wiring: provisioning, environment, linker-hop launch. */
     val runtime: RuntimeController = RuntimeController(appContext)
 
+    /** Process-wide diagnostics recorder, gated by the Settings toggle. */
+    val diagnostics: InMemoryDiagnosticsLogger = InMemoryDiagnosticsLogger()
+
     /** OpenCode Bionic acquisition and process control (ADR-0003). */
     val openCode: OpenCodeController = OpenCodeController(appContext, diagnostics)
 
@@ -203,6 +206,7 @@ class AppContainer(
 
     fun setDiagnosticsEnabled(enabled: Boolean) {
         _diagnosticsEnabled.value = enabled
+        diagnostics.enabled = enabled
         preferences.edit().putBoolean(KEY_DIAGNOSTICS_ENABLED, enabled).apply()
         if (enabled) {
             diagnostics.log("diagnostics", "enabled")
@@ -210,6 +214,7 @@ class AppContainer(
     }
 
     init {
+        diagnostics.enabled = _diagnosticsEnabled.value
         syncAgentRuntimeConfig()
         if (_diagnosticsEnabled.value) {
             diagnostics.log("diagnostics", "session start")

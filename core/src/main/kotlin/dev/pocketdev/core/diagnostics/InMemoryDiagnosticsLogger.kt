@@ -21,7 +21,11 @@ class InMemoryDiagnosticsLogger(
     private val startedAt = clock()
     private val lines = CopyOnWriteArrayList<String>()
 
-    override fun isEnabled(): Boolean = true
+    /** Set by AppContainer from SharedPreferences. When false, log() is a no-op. */
+    @Volatile
+    var enabled: Boolean = false
+
+    override fun isEnabled(): Boolean = enabled
 
     override fun log(category: String, message: String) {
         write("[$category] $message")

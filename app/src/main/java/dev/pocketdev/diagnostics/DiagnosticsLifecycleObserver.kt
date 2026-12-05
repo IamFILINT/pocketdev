@@ -16,21 +16,17 @@ class DiagnosticsLifecycleObserver(
     private val logger: InMemoryDiagnosticsLogger,
 ) : DefaultLifecycleObserver {
 
-    private var flushed = false
-
     fun register(app: Application) {
         ProcessLifecycleOwner.get().lifecycle.addObserver(this)
     }
 
     override fun onStop(owner: LifecycleOwner) {
-        if (flushed) return
-        flushed = true
         logger.log("lifecycle", "process ON_STOP")
         val file = writer.writeReport()
         if (file == null) {
             logger.log("lifecycle", "report flush skipped or failed")
         }
-        // rendered after so "report written" line is included
+        writer.pruneOldReports()
     }
 
     companion object {
