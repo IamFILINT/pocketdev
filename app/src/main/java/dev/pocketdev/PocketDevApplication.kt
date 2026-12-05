@@ -1,6 +1,8 @@
 package dev.pocketdev
 
 import android.app.Application
+import dev.pocketdev.diagnostics.DiagnosticsLifecycleObserver
+import dev.pocketdev.diagnostics.DiagnosticsWriter
 
 /**
  * Application entry point. Owns the small dependency container used by the UI.
@@ -16,5 +18,7 @@ class PocketDevApplication : Application() {
     override fun onCreate() {
         super.onCreate()
         container = AppContainer(this)
+        val writer = DiagnosticsWriter(this, container.diagnostics)
+        DiagnosticsLifecycleObserver.install(this, writer, container.diagnostics)
     }
 }

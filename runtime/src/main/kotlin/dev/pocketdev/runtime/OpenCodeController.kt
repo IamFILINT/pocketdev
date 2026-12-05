@@ -21,7 +21,11 @@ import java.io.File
  * runtime reinstall never removes it. ARM64 only: the upstream Bionic project does
  * not build x86_64, so this controller refuses to provision on the CI emulator.
  */
-class OpenCodeController(context: Context) : AgentRuntime {
+class OpenCodeController(
+    context: Context,
+    private val diagnostics: dev.pocketdev.core.diagnostics.DiagnosticsLogger =
+        dev.pocketdev.core.diagnostics.NoDiagnosticsLogger,
+) : AgentRuntime {
 
     private val appContext = context.applicationContext
     private val paths = RuntimePaths(appContext.filesDir).apply { ensureBaseDirectories() }
@@ -70,7 +74,12 @@ class OpenCodeController(context: Context) : AgentRuntime {
         } else if (RuntimeController.abiFor(Build.SUPPORTED_ABIS.toList()) != artifact.abi) {
             AgentState.Failed("OpenCode Bionic is only built for ${artifact.abi.ndkAbi}")
         } else {
+            diagnostics.log("opencode", "provision_start")
             installer.install(artifact)
+            diagnostics.log("opencode", "provision_done")
+        }
+        if (result is AgentState.Failed) {
+            diagnostics.log("opencode", "provision_failed message=${result.message}")
         }
         _state.value = result
         return result
@@ -94,10 +103,14 @@ class OpenCodeController(context: Context) : AgentRuntime {
         }
         check(installer.isInstalled(artifact)) { "OpenCode is not installed; provision it first" }
         check(projectDir.isDirectory) { "project directory does not exist: $projectDir" }
+        diagnostics.log("opencode", "server_start dir=${projectDir.name}")
         return server.start(installer.binary, projectDir)
     }
 
-    override fun stopServer() = server.stop()
+    override fun stopServer() {
+        diagnostics.log("opencode", "server_stop")
+        server.stop()
+    }
 
     /** Connection details once [serverState] is [OpenCodeServerState.Listening]. */
     fun connection(): OpenCodeServerConnection? =
@@ -116,11 +129,13 @@ class OpenCodeController(context: Context) : AgentRuntime {
         check(binary.isFile) { "OpenCode is not installed; provision it first" }
         check(projectDir.isDirectory) { "project directory does not exist: $projectDir" }
         stop()
+        diagnostics.log("opencode", "agent_start dir=${projectDir.name} args=${args.joinToString(" ")}")
         val started = launcher().execIn(projectDir, binary, *args).also { process = it }
         return started
     }
 
     fun stop() {
+        diagnostics.log("opencode", "agent_stop")
         process?.let { if (it.isAlive) it.destroy() }
         process = null
     }

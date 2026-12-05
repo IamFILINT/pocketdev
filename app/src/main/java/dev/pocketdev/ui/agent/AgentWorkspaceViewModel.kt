@@ -38,6 +38,7 @@ class AgentWorkspaceViewModel @JvmOverloads constructor(
 ) : AndroidViewModel(application) {
 
     private val container = (application as PocketDevApplication).container
+    private val diagnostics = container.diagnostics
     private val modelFlow = agentSettingsFlow ?: container.agentSettings
     private val projectFlow = selectedProjectFlow ?: container.selectedProject
     private val baseRoot = projectsRoot ?: container.projectsRoot
@@ -108,16 +109,21 @@ class AgentWorkspaceViewModel @JvmOverloads constructor(
         }
     }
 
-    fun installAgent() = runBusy { runtime.install() }
+    fun installAgent() = runBusy {
+        diagnostics.log("agent", "install_requested")
+        runtime.install()
+    }
 
     fun startServer() = runBusy {
         val context = _selectedContext.value
             ?: throw IllegalStateException("Selected project root is invalid")
+        diagnostics.log("agent", "server_start_requested")
         runtime.startServer(File(context.rootPath))
         _serverContext.value = context
     }
 
     fun stopServer() = runBusy {
+        diagnostics.log("agent", "server_stop_requested")
         runtime.stopServer()
         _serverContext.value = null
     }
@@ -144,6 +150,7 @@ class AgentWorkspaceViewModel @JvmOverloads constructor(
             _actionError.value = "Prompt must not be blank"
             return
         }
+        diagnostics.logEvent("agent", "prompt_sent", mapOf("length" to prompt.length.toString()))
         runSend { client ->
             val model = selectedModel()
             val sessionId = _activeSessionId.value ?: client.createSession(model = model).id.also { newId ->
@@ -163,6 +170,7 @@ class AgentWorkspaceViewModel @JvmOverloads constructor(
     private fun attach(baseUrl: String) {
         if (attachedUrl == baseUrl) return
         attachedUrl = baseUrl
+        diagnostics.log("agent", "attached")
         val client = runtime.newApiClient() ?: return
         api = client
         session.start(client)
@@ -175,6 +183,7 @@ class AgentWorkspaceViewModel @JvmOverloads constructor(
     private fun detach() {
         if (attachedUrl == null) return
         attachedUrl = null
+        diagnostics.log("agent", "detached")
         api = null
         _activeSessionId.value = null
         appliedSessionId = null

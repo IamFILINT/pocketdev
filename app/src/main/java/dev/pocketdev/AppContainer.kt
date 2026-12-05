@@ -3,6 +3,7 @@ package dev.pocketdev
 import android.content.Context
 import dev.pocketdev.credentials.ApiKeyStore
 import dev.pocketdev.credentials.KeystoreApiKeyStore
+import dev.pocketdev.core.diagnostics.InMemoryDiagnosticsLogger
 import dev.pocketdev.core.git.GitClient
 import dev.pocketdev.core.packages.TermuxPackageClient
 import dev.pocketdev.core.runtime.RuntimePaths
@@ -111,7 +112,7 @@ class AppContainer(
     val runtime: RuntimeController = RuntimeController(appContext)
 
     /** OpenCode Bionic acquisition and process control (ADR-0003). */
-    val openCode: OpenCodeController = OpenCodeController(appContext)
+    val openCode: OpenCodeController = OpenCodeController(appContext, diagnostics)
 
     /** One-shot command transport for Milestone 8 tools inside the runtime prefix. */
     val commandExecutor: RuntimeCommandExecutor = RuntimeCommandExecutor(runtime.processLauncher())
@@ -134,6 +135,8 @@ class AppContainer(
         executor = commandExecutor,
         workingDir = workingDir,
     )
+
+    val diagnostics: InMemoryDiagnosticsLogger = InMemoryDiagnosticsLogger()
 
     private val preferences =
         appContext.getSharedPreferences(PREFERENCES_NAME, Context.MODE_PRIVATE)
@@ -195,8 +198,22 @@ class AppContainer(
         preferences.edit().putString(KEY_THEME_MODE, mode.name).apply()
     }
 
+    private val _diagnosticsEnabled = MutableStateFlow(preferences.getBoolean(KEY_DIAGNOSTICS_ENABLED, false))
+    val diagnosticsEnabled: StateFlow<Boolean> = _diagnosticsEnabled.asStateFlow()
+
+    fun setDiagnosticsEnabled(enabled: Boolean) {
+        _diagnosticsEnabled.value = enabled
+        preferences.edit().putBoolean(KEY_DIAGNOSTICS_ENABLED, enabled).apply()
+        if (enabled) {
+            diagnostics.log("diagnostics", "enabled")
+        }
+    }
+
     init {
         syncAgentRuntimeConfig()
+        if (_diagnosticsEnabled.value) {
+            diagnostics.log("diagnostics", "session start")
+        }
     }
 
     private companion object {
@@ -204,5 +221,6 @@ class AppContainer(
         const val KEY_THEME_MODE = "theme_mode"
         const val KEY_AGENT_PROVIDER = "agent_provider"
         const val KEY_AGENT_MODEL = "agent_model"
+        const val KEY_DIAGNOSTICS_ENABLED = "diagnostics_enabled"
     }
 }

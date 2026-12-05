@@ -32,6 +32,8 @@ class PackageViewModel @JvmOverloads constructor(
     private val mainDispatcher: CoroutineDispatcher = Dispatchers.Main,
 ) : AndroidViewModel(application) {
 
+    private val diagnostics = (application as PocketDevApplication).container.diagnostics
+
     private val _uiState = MutableStateFlow(PackageUiState())
     val uiState: StateFlow<PackageUiState> = _uiState.asStateFlow()
 
@@ -57,7 +59,9 @@ class PackageViewModel @JvmOverloads constructor(
     }
 
     fun install(name: String) = launch("Installing $name") {
+        diagnostics.log("packages", "install_requested name=$name")
         operations.install(name).requireSuccess()
+        diagnostics.log("packages", "install_success name=$name")
         Outcome(
             installed = operations.installed(),
             message = "Installed $name",
@@ -65,7 +69,9 @@ class PackageViewModel @JvmOverloads constructor(
     }
 
     fun remove(name: String) = launch("Removing $name") {
+        diagnostics.log("packages", "remove_requested name=$name")
         operations.remove(name).requireSuccess()
+        diagnostics.log("packages", "remove_success name=$name")
         Outcome(
             installed = operations.installed(),
             message = "Removed $name",

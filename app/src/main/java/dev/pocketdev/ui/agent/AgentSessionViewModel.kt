@@ -28,6 +28,9 @@ import kotlinx.coroutines.runInterruptible
  */
 class AgentSessionViewModel(application: Application) : AndroidViewModel(application) {
 
+    private val container = (application as dev.pocketdev.PocketDevApplication).container
+    private val diagnostics = container.diagnostics
+
     private val _taskState = MutableStateFlow(TaskState.IDLE)
     val taskState: StateFlow<TaskState> = _taskState.asStateFlow()
 
@@ -52,6 +55,7 @@ class AgentSessionViewModel(application: Application) : AndroidViewModel(applica
         _permissionRequest.value = null
         sessionApi = api
         _streaming.value = true
+        diagnostics.logEvent("agent", "stream_start", mapOf("sessionId" to sessionId))
         streamJob = viewModelScope.launch(Dispatchers.IO) {
             try {
                 runInterruptible {
@@ -63,7 +67,10 @@ class AgentSessionViewModel(application: Application) : AndroidViewModel(applica
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                if (current == generation) _error.value = e.message ?: e::class.simpleName
+                if (current == generation) {
+                    diagnostics.logError("agent", "stream_error", e)
+                    _error.value = e.message ?: e::class.simpleName
+                }
             } finally {
                 if (current == generation) {
                     _streaming.value = false

@@ -40,6 +40,7 @@ fun SettingsRoute(viewModel: SettingsViewModel) {
     val apiKeyError by viewModel.apiKeyError.collectAsStateWithLifecycle()
     val agentSettings by viewModel.agentSettings.collectAsStateWithLifecycle()
     val agentSettingsError by viewModel.agentSettingsError.collectAsStateWithLifecycle()
+    val diagnosticsEnabled by viewModel.diagnosticsEnabled.collectAsStateWithLifecycle()
 
     SettingsScreen(
         themeMode = themeMode,
@@ -49,12 +50,14 @@ fun SettingsRoute(viewModel: SettingsViewModel) {
         agentSettings = agentSettings,
         agentSettingsError = agentSettingsError,
         workspaceRoot = viewModel.workspaceRoot,
+        diagnosticsEnabled = diagnosticsEnabled,
         onThemeChange = viewModel::setThemeMode,
         onApiKeyChange = viewModel::setApiKeyDraft,
         onSaveApiKey = viewModel::saveApiKey,
         onClearApiKey = viewModel::clearApiKey,
         onAgentSettingsChange = viewModel::setAgentSettings,
         onClearProjects = viewModel::clearProjects,
+        onDiagnosticsChange = viewModel::setDiagnosticsEnabled,
     )
 }
 
@@ -73,6 +76,8 @@ fun SettingsScreen(
     onClearApiKey: () -> Unit,
     onAgentSettingsChange: (String, String) -> Unit,
     onClearProjects: () -> Unit,
+    diagnosticsEnabled: Boolean = false,
+    onDiagnosticsChange: (Boolean) -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     var showClearConfirm by remember { mutableStateOf(false) }
@@ -186,6 +191,26 @@ fun SettingsScreen(
             OutlinedButton(onClick = { showClearConfirm = true }) {
                 Text(stringResource(R.string.settings_clear_projects))
             }
+        }
+
+        SectionCard(title = "Diagnostics") {
+            Text(
+                text = "Record actions, terminal commands, agent events, and errors. A report file is written when the app goes to background so it can be shared for debugging.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FilterChip(
+                    selected = diagnosticsEnabled,
+                    onClick = { onDiagnosticsChange(!diagnosticsEnabled) },
+                    label = { Text("Enable diagnostics") },
+                )
+            }
+            Text(
+                text = "Location: Android/data/dev.pocketdev/files/diagnostics/",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
 
         SectionCard(title = stringResource(R.string.settings_about_title)) {

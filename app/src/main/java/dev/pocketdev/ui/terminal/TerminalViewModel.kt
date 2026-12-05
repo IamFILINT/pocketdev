@@ -37,6 +37,7 @@ data class TerminalUiState(
 class TerminalViewModel(application: Application) : AndroidViewModel(application) {
 
     private val container = (application as PocketDevApplication).container
+    private val diagnostics = container.diagnostics
     private val sessionLock = Any()
     private val sessions = LinkedHashMap<String, TerminalSession>()
     private val listeners = mutableMapOf<String, (TerminalSnapshot) -> Unit>()
@@ -91,6 +92,7 @@ class TerminalViewModel(application: Application) : AndroidViewModel(application
                 context = context,
             )
         } catch (e: Exception) {
+            diagnostics.logError("terminal", "create_session_failed", e)
             _uiState.update {
                 it.copy(
                     rootPath = context.rootPath,
@@ -100,6 +102,7 @@ class TerminalViewModel(application: Application) : AndroidViewModel(application
             }
             return
         }
+        diagnostics.logEvent("terminal", "session_created", mapOf("id" to session.id, "name" to session.name))
 
         val id = session.id
         val listener: (TerminalSnapshot) -> Unit = { snapshot ->
@@ -151,6 +154,7 @@ class TerminalViewModel(application: Application) : AndroidViewModel(application
         } ?: return
 
         removed.close()
+        diagnostics.logEvent("terminal", "session_closed", mapOf("id" to id))
         val replacement = synchronized(sessionLock) { sessions.values.lastOrNull() }
         if (replacement == null) {
             if (!shutdown) createSession()
@@ -168,7 +172,11 @@ class TerminalViewModel(application: Application) : AndroidViewModel(application
     }
 
     fun send(text: String) {
-        activeSession()?.send(text)
+        val session = activeSession()
+        if (session != null) {
+            diagnostics.logEvent("terminal", "send", mapOf("session" to session.id, "length" to text.length.toString()))
+            session.send(text)
+        }
     }
 
     fun resize(cols: Int, rows: Int) {

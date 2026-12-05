@@ -29,6 +29,10 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
     private val _apiKeyDraft = MutableStateFlow("")
     val apiKeyDraft: StateFlow<String> = _apiKeyDraft.asStateFlow()
 
+    val diagnosticsEnabled: StateFlow<Boolean> = container.diagnosticsEnabled
+
+    fun setDiagnosticsEnabled(enabled: Boolean) = container.setDiagnosticsEnabled(enabled)
+
     fun setThemeMode(mode: ThemeMode) = container.setThemeMode(mode)
 
     fun setAgentSettings(provider: String, model: String) {
