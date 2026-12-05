@@ -121,8 +121,8 @@ what the CI environment can prove.
 
 - [x] Approval gates resolved and recorded.
 - [x] Security review completed with residual risks in `RISK_REGISTER.md` (CI verification pending).
-- [ ] Signed RC APK produced in CI from Environment secrets; no key material committed (workflow implemented; secrets owner action).
-- [ ] APK checksums produced and verified (workflow stage implemented; RC execution pending).
+- [x] Signed RC APK produced in CI from Environment secrets; no key material committed (run `47500018324`).
+- [x] APK checksums produced and verified (run `47500018324`; `sha256sum -c` re-verified OK).
 - [x] Third-party notices generated and checked against the inventories.
 - [x] Size/startup/memory/storage baselines recorded with methodology and limits (instrumentation/CI evidence: runs 47280887754/47280887596).
 - [x] Required PR-head CI green; merge approved (awaiting explicit approval).

@@ -1,8 +1,34 @@
 # Milestone 11 — Release-candidate setup and runbook
 
-This file is the handoff for the next owner action and the next agent session.
-It exists because the release-candidate workflow is implemented but cannot run
-until the owner supplies signing secrets.
+This file is the handoff for owner setup and agent execution of the release
+candidate. It was originally written before signing secrets existed; the setup
+section remains as the record of what was configured.
+
+## Status
+
+- Owner configured the protected `release` Environment with all four required
+  secrets on 2026-12-05.
+- Signed release candidate built in CI and verified: run `47500018324` (success).
+- Remaining: draft GitHub Release publication, which requires separate approval.
+- Do **not** build the APK on the phone or any local machine. CI is the build and
+  verification environment for this milestone.
+
+## Verified evidence
+
+Run `47500018324` (workflow_dispatch, `main`, 2026-12-05), all jobs success:
+
+| Evidence | Value |
+| --- | --- |
+| Signed APK | `app-release.apk`, 28,523,613 bytes (27.2 MB) |
+| SHA-256 | `2cc0df02f406db099432b9385ac07d12f952ae1cccf66434eda313e17d5f7794` |
+| Signature scheme | V2 |
+| Certificate DN | `CN=PocketDev Release, OU=Release, O=PocketDev, C=IR` |
+| Certificate SHA-256 | `66798da9efda4a107747f7ad1658e03218d8b87c84b372abb189efbcb6e7264f` |
+| Certificate SHA-1 | `c4a33b6cfe9c3c9b86cab11d248b290b95bbc434` |
+| Local re-verification | `sha256sum -c sha256sums.txt` → OK |
+
+Artifact `pocketdev-release-candidate` contains the APK, `sha256sums.txt`,
+`apksigner.txt`, `apk-size.txt`, `THIRD_PARTY_NOTICES.md`, `NOTICE`, `LICENSE`.
 
 ## Current state
 
@@ -10,11 +36,8 @@ until the owner supplies signing secrets.
 - `.github/workflows/release.yml` builds a signed release APK in GitHub Actions,
   verifies it with `apksigner`, writes `sha256sums.txt`, records APK size, and
   uploads the APK plus `LICENSE`, `NOTICE`, and `THIRD_PARTY_NOTICES.md`.
-- The job uses `environment: release` and **fails closed** if secrets are absent.
-- The only remaining prerequisite is owner configuration of the protected
-  `release` Environment. No code change is needed.
-- Do **not** build the APK on the phone or any local machine. CI is the build and
-  verification environment for this milestone.
+- The job uses `environment: release` and **fails closed** if secrets are absent,
+  which is how it behaved before the secrets were configured.
 
 ## One-time owner setup
 
@@ -151,17 +174,12 @@ cat apksigner.txt apk-size.txt
 CI already runs `apksigner verify --print-certs`; `apksigner.txt` is the stored
 evidence. Do not install Android build-tools locally just to repeat that check.
 
-## What to tell the agent next
+## What remains (next owner action)
 
-Say either:
-
-- "The release secrets are configured; run the RC by manual dispatch," or
-- "The release secrets are configured; use tag `v<version>`," after approving the
-  exact tag.
-
-The agent should then monitor the run, inspect the artifact, update the M11
-evidence docs, and stop before publishing any GitHub Release unless separately
-approved.
+Draft GitHub Release publication. Everything up to and including the signed,
+verified APK is complete. To finish the milestone, the owner approves the exact
+tag and release notes; the agent then creates and uploads the draft Release.
+No new workflow is required — the already-verified artifact can be attached.
 
 ## Troubleshooting
 

@@ -780,3 +780,17 @@
   access denial and mixed-content blocking, and made the cleartext-deny base config
   explicit. Added R36–R38 for signing, release artifacts, and CVE-scan gaps.
 - No local build/test was run; verification is PR-head GitHub Actions only.
+
+## Session 31 — 2026-12-05
+- Owner configured protected `release` Environment with four signing secrets:
+  `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`,
+  `ANDROID_KEY_PASSWORD`.
+- Triggered release-candidate workflow via manual dispatch (run `47500018324`): success.
+- Verified artifact: signed APK 28,523,613 bytes (27.2 MB), V2 signature,
+  `CN=PocketDev Release, OU=Release, O=PocketDev, C=IR`,
+  SHA-256 `2cc0df02f406db099432b9385ac07d12f952ae1cccf66434eda313e17d5f7794`,
+  local `sha256sum -c` OK.
+- Updated docs: `README.md` M11 row, `docs/MILESTONE_11.md` evidence section,
+  `docs/IMPLEMENTATION_ROADMAP.md` M11 checkboxes, `docs/MILESTONE_10.md` exit
+  criteria, `docs/CI_CD.md` release run record.
+- Remaining M11 step: draft GitHub Release publication (owner approval required).

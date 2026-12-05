@@ -125,7 +125,10 @@ and project switching. This is x86_64 evidence only and does not close ARM64 ris
   emits `sha256sums.txt`, records APK size, and uploads `THIRD_PARTY_NOTICES.md`,
   `NOTICE`, and `LICENSE`. It runs on approved `v*` tags or manual dispatch inside the
   protected `release` Environment and fails closed when signing secrets are absent.
-- Publishing a tag and a draft GitHub Release remains Milestone 11.
+- Publishing a tag and a draft GitHub Release remains Milestone 11. A verified
+  run already exists: `47500018324` (manual dispatch, `main`, 2026-12-05) produced
+  the signed APK (28,523,613 bytes), `sha256sums.txt` (locally re-verified OK),
+  `apksigner.txt`, `apk-size.txt`, and notice/license artifacts.
 - `verify.yml` also records the debug APK size in `apk-size-debug.txt`.
 - `android-emulator.yml` captures `M10_BENCH` cold-start/memory records and a clean-install storage baseline (via `scripts/ci/emulator-tests.sh`) per API, uploading both as artifacts; they are emulator-only baselines, not device claims.
 
@@ -184,6 +187,8 @@ The workflow decodes the keystore into `$RUNNER_TEMP` with `umask 077`, passes t
 and credentials only as environment variables, and fails before building if any value is
 missing. The optional repository variable `POCKETDEV_VERSION_CODE` supplies the default
 `versionCode`; a manual dispatch can override version name/code.
+All four secrets were configured on 2026-12-05 and exercised successfully in run
+`47500018324`.
 
 ## Reproducibility
 
