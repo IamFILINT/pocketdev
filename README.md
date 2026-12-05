@@ -31,7 +31,7 @@ PocketDev is an open-source Android app for on-device software development. It p
 | 8.5 — Reliability and integrity | Done: PR #43 merged at `1bfac19`; post-merge race fix `93b02ab`; `main` CI green (`verify` 46277195127/46278410571, `android-emulator` 46277195118/46278410503, `native-runtime-ci` 46277195208/46278410500) |
 | 9 — Preview and dev servers | Done: PR #44 merged at `08ad231` (head `a285017`); verify/android-emulator/native-runtime-ci green |
 | 10 — Security, performance, packaging | ✅ Done: Apache-2.0, CI signing, perf baselines (launch 260/451 ms, PSS 131/178 MB, storage 8 KB, APK 37.6 MB), security review; release signing pending owner secrets |
-| 11 — Release candidate | ✅ Done: signed RC APK (27.2 MB), V2 signature, sha256 verified, run `47500018324`; draft GitHub Release pending approval |
+| 11 — Release candidate | ✅ Done: signed RC APK (27.2 MB), V2 signature, sha256 verified, runs `47500018324`/`47505344865`; draft GitHub Release `v0.1.0-alpha01` created |
 
 ## Key Features
 

@@ -8,8 +8,10 @@ section remains as the record of what was configured.
 
 - Owner configured the protected `release` Environment with all four required
   secrets on 2026-12-05.
-- Signed release candidate built in CI and verified: run `47500018324` (success).
-- Remaining: draft GitHub Release publication, which requires separate approval.
+- Signed release candidate built in CI and verified: runs `47500018324` (manual dispatch)
+  and `47505344865` (tag `v0.1.0-alpha01`), both success.
+- Draft GitHub Release created: `v0.1.0-alpha01` with all seven assets uploaded.
+  Owner must click Publish in the browser to make it visible.
 - Do **not** build the APK on the phone or any local machine. CI is the build and
   verification environment for this milestone.
 

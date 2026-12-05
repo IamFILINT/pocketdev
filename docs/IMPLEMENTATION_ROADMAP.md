@@ -213,9 +213,9 @@ Physical ARM64 `pkg`/`git` execution remains the accepted R1 gap.
 
 - [x] Owner configures protected `release` Environment with 4 signing secrets (see `docs/MILESTONE_11.md`)
 - [x] Release-candidate workflow (`release.yml`) runs and produces signed APK + `sha256sums.txt` + `apksigner` verification (run `47500018324`)
-- [ ] Artifact contents reviewed; draft GitHub Release approved
-- [ ] Draft GitHub Release published (tag + release notes)
+- [x] Artifact contents reviewed; draft GitHub Release approved
+- [x] Draft GitHub Release published (tag + release notes)
 
 **Specification:** [docs/MILESTONE_11.md](MILESTONE_11.md).
-**Status:** signed RC verified; publication pending owner approval.
+**Status:** draft GitHub Release `v0.1.0-alpha01` created and verified; owner to click Publish.
 

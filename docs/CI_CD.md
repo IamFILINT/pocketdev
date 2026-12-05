@@ -125,8 +125,8 @@ and project switching. This is x86_64 evidence only and does not close ARM64 ris
   emits `sha256sums.txt`, records APK size, and uploads `THIRD_PARTY_NOTICES.md`,
   `NOTICE`, and `LICENSE`. It runs on approved `v*` tags or manual dispatch inside the
   protected `release` Environment and fails closed when signing secrets are absent.
-- Publishing a tag and a draft GitHub Release remains Milestone 11. A verified
-  run already exists: `47500018324` (manual dispatch, `main`, 2026-12-05) produced
+- Publishing a tag and a draft GitHub Release remains Milestone 11. Verified
+  runs exist: `47500018324` (manual dispatch) and `47505344865` (tag `v0.1.0-alpha01`) produced
   the signed APK (28,523,613 bytes), `sha256sums.txt` (locally re-verified OK),
   `apksigner.txt`, `apk-size.txt`, and notice/license artifacts.
 - `verify.yml` also records the debug APK size in `apk-size-debug.txt`.
