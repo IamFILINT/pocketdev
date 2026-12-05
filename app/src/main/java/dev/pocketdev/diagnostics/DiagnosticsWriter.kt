@@ -26,7 +26,7 @@ class DiagnosticsWriter(
      */
     fun writeReport(): File? {
         if (!logger.isEnabled()) return null
-        val dir = reportDirectory() ?: return null
+        val dir = reportDirectory()
         if (!dir.exists() && !dir.mkdirs()) return null
         val stamp = SimpleDateFormat("yyyyMMdd-HHmmss", Locale.US).format(Date())
         val file = File(dir, "pocketdev-diagnostics-$stamp.txt")
@@ -47,7 +47,7 @@ class DiagnosticsWriter(
     fun pruneOldReports(keep: Int = 20) {
         runCatching {
             val files = reportDirectory()
-                ?.listFiles { f -> f.isFile && f.name.startsWith("pocketdev-diagnostics-") }
+                .listFiles { f -> f.isFile && f.name.startsWith("pocketdev-diagnostics-") }
                 ?.sortedByDescending { it.lastModified() }
                 ?: return
             files.drop(keep).forEach { it.delete() }
