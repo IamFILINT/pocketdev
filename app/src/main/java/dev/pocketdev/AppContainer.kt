@@ -139,8 +139,6 @@ class AppContainer(
         workingDir = workingDir,
     )
 
-    val diagnostics: InMemoryDiagnosticsLogger = InMemoryDiagnosticsLogger()
-
     private val preferences =
         appContext.getSharedPreferences(PREFERENCES_NAME, Context.MODE_PRIVATE)
 
