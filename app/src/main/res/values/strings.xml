@@ -118,6 +118,13 @@
     <string name="settings_ai_key_error">Unable to update API key: %1$s</string>
     <string name="settings_about_title">About</string>
     <string name="settings_about_body">PocketDev is built and tested exclusively on GitHub Actions. This device is the control surface, not the build server.</string>
+    <string name="settings_diagnostics_title">Diagnostics</string>
+    <string name="settings_diagnostics_recording">Record actions</string>
+    <string name="settings_diagnostics_status_on">ENABLED</string>
+    <string name="settings_diagnostics_status_off">DISABLED</string>
+    <string name="settings_diagnostics_body">Records terminal commands, agent events, package installs, and errors. No secrets or prompt text is stored.</string>
+    <string name="settings_diagnostics_location">Reports saved to: Documents/PocketDev/</string>
+    <string name="settings_diagnostics_write_now">Write report now</string>
     <string name="settings_delete_all_title">Workspace</string>
     <string name="settings_workspace_body">Projects are stored in app-private storage at %1$s</string>
     <string name="settings_clear_projects">Delete all projects from registry</string>

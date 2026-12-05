@@ -31,7 +31,19 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
 
     val diagnosticsEnabled: StateFlow<Boolean> = container.diagnosticsEnabled
 
-    fun setDiagnosticsEnabled(enabled: Boolean) = container.setDiagnosticsEnabled(enabled)
+    private val _diagnosticsFlushResult = MutableStateFlow<String?>(null)
+    val diagnosticsFlushResult: StateFlow<String?> = _diagnosticsFlushResult.asStateFlow()
+
+    fun setDiagnosticsEnabled(enabled: Boolean) {
+        _diagnosticsFlushResult.value = null
+        container.setDiagnosticsEnabled(enabled)
+    }
+
+    fun flushDiagnostics() {
+        _diagnosticsFlushResult.value = null
+        val name = container.diagnosticsWriter.writeReport()
+        _diagnosticsFlushResult.value = name ?: "Report write failed (is diagnostics enabled?)"
+    }
 
     fun setThemeMode(mode: ThemeMode) = container.setThemeMode(mode)
 

@@ -4,6 +4,7 @@ import android.content.Context
 import dev.pocketdev.credentials.ApiKeyStore
 import dev.pocketdev.credentials.KeystoreApiKeyStore
 import dev.pocketdev.core.diagnostics.InMemoryDiagnosticsLogger
+import dev.pocketdev.diagnostics.DiagnosticsWriter
 import dev.pocketdev.core.git.GitClient
 import dev.pocketdev.core.packages.TermuxPackageClient
 import dev.pocketdev.core.runtime.RuntimePaths
@@ -113,6 +114,9 @@ class AppContainer(
 
     /** Process-wide diagnostics recorder, gated by the Settings toggle. */
     val diagnostics: InMemoryDiagnosticsLogger = InMemoryDiagnosticsLogger()
+
+    /** Writes diagnostics to shared storage. Created once; shared with the lifecycle observer. */
+    val diagnosticsWriter: DiagnosticsWriter = DiagnosticsWriter(appContext, diagnostics)
 
     /** OpenCode Bionic acquisition and process control (ADR-0003). */
     val openCode: OpenCodeController = OpenCodeController(appContext, diagnostics)

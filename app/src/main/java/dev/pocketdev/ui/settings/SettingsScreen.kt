@@ -9,12 +9,15 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -41,6 +44,7 @@ fun SettingsRoute(viewModel: SettingsViewModel) {
     val agentSettings by viewModel.agentSettings.collectAsStateWithLifecycle()
     val agentSettingsError by viewModel.agentSettingsError.collectAsStateWithLifecycle()
     val diagnosticsEnabled by viewModel.diagnosticsEnabled.collectAsStateWithLifecycle()
+    val diagnosticsFlushResult by viewModel.diagnosticsFlushResult.collectAsStateWithLifecycle()
 
     SettingsScreen(
         themeMode = themeMode,
@@ -58,6 +62,8 @@ fun SettingsRoute(viewModel: SettingsViewModel) {
         onAgentSettingsChange = viewModel::setAgentSettings,
         onClearProjects = viewModel::clearProjects,
         onDiagnosticsChange = viewModel::setDiagnosticsEnabled,
+        diagnosticsFlushResult = diagnosticsFlushResult,
+        onFlushDiagnostics = viewModel::flushDiagnostics,
     )
 }
 
@@ -78,6 +84,8 @@ fun SettingsScreen(
     onClearProjects: () -> Unit,
     diagnosticsEnabled: Boolean = false,
     onDiagnosticsChange: (Boolean) -> Unit = {},
+    diagnosticsFlushResult: String? = null,
+    onFlushDiagnostics: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     var showClearConfirm by remember { mutableStateOf(false) }
@@ -193,24 +201,61 @@ fun SettingsScreen(
             }
         }
 
-        SectionCard(title = "Diagnostics") {
-            Text(
-                text = "Record actions, terminal commands, agent events, and errors. A report file is written when the app goes to background so it can be shared for debugging.",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                FilterChip(
-                    selected = diagnosticsEnabled,
-                    onClick = { onDiagnosticsChange(!diagnosticsEnabled) },
-                    label = { Text("Enable diagnostics") },
+        SectionCard(title = stringResource(R.string.settings_diagnostics_title)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = stringResource(R.string.settings_diagnostics_recording),
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                    Text(
+                        text = if (diagnosticsEnabled) {
+                            stringResource(R.string.settings_diagnostics_status_on)
+                        } else {
+                            stringResource(R.string.settings_diagnostics_status_off)
+                        },
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = if (diagnosticsEnabled) {
+                            MaterialTheme.colorScheme.primary
+                        } else {
+                            MaterialTheme.colorScheme.error
+                        },
+                    )
+                }
+                Switch(
+                    checked = diagnosticsEnabled,
+                    onCheckedChange = onDiagnosticsChange,
                 )
             }
             Text(
-                text = "Location: Android/data/dev.pocketdev/files/diagnostics/",
+                text = stringResource(R.string.settings_diagnostics_body),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+            Text(
+                text = stringResource(R.string.settings_diagnostics_location),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Button(
+                onClick = onFlushDiagnostics,
+                enabled = diagnosticsEnabled,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Text(stringResource(R.string.settings_diagnostics_write_now))
+            }
+            diagnosticsFlushResult?.let {
+                Text(
+                    text = it,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+            }
         }
 
         SectionCard(title = stringResource(R.string.settings_about_title)) {
