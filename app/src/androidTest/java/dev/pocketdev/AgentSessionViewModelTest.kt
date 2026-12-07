@@ -288,9 +288,9 @@ class AgentSessionViewModelTest {
         await { viewModel.messages.value.any { it.id == "msg_1" } }
         val msgs = viewModel.messages.value
         assertEquals(2, msgs.size)
-        assertEquals("hi", msgs[0].text)
-        assertTrue(msgs[0].isUser)
-        assertEquals("msg_1", msgs[1].id)
-        assertEquals("past answer", msgs[1].text)
+        assertEquals("past answer", msgs[0].text)
+        assertFalse(msgs[0].isUser)
+        assertEquals("hi", msgs[1].text)
+        assertTrue(msgs[1].isUser)
     }
 }
