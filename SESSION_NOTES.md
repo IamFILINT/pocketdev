@@ -794,3 +794,55 @@
   `docs/IMPLEMENTATION_ROADMAP.md` M11 checkboxes, `docs/MILESTONE_10.md` exit
   criteria, `docs/CI_CD.md` release run record.
 - Remaining M11 step: draft GitHub Release publication (owner approval required).
+
+## Session 32 — 2026-12-07
+
+### Agent chat UI (M5 UI redesign), message history, V2 prompt API
+- Baseline `main` at `c904fe3` (Session 31 docs, M9/M10 in place). No local Gradle build,
+  test, or device run was performed; GitHub Actions remained the only verification.
+- `AgentScreen.kt` redesigned as a ChatGPT-style Agent chat surface: top-bar title
+  "OpenCode" (`agent_chat_title`), "New session" navigation icon, rounded message
+  bubbles (`MessageBubble` + `StreamingCursor`), `Message OpenCode…` composer with
+  Send icon, inline permission-request card, server-status banner, and empty state.
+  NavigationTest updated to assert the new surface.
+- `:core` gains `OpenCodeMessages.kt` (`PromptFileSource`, `PromptMention`,
+  `PromptFile`, `PromptAgent`, `PromptSkill`, `SessionMessage`, `MessagePage`) and
+  two prompt overloads on `OpenCodeSessionApi`: minimal `prompt(sessionId, text)` now
+  delegates to full V2 `prompt(..., files, agents, skills, metadata, delivery, resume)`.
+  `OpenCodeApiClient` serializes the full payload (namespaced UTF-8-safe string
+  helpers, JSON-value encoder for arbitrary metadata) and implements
+  `listMessages(sessionId, cursor, types)` projecting the paged transcript
+  (assistant text extracted from content parts, cursor flags).
+- `TaskStateMapper` extended for V2 SSE events: `session.execution.*`,
+  `session.step.*`, `session.text.*`, `session.reasoning.*`, `session.tool.*`,
+  `session.retry.scheduled`, `permission.replied`. Same-state events return null
+  (no self-transitions), matching the documented mapper contract.
+- `AgentSessionViewModel`: streaming text deltas are appended to the matching
+  assistant bubble (keyed by `assistantMessageID` from `session.text.started`);
+  history load merges server transcript with still-optimistic local messages so a
+  send during load is never dropped; `start()` clears the transcript;
+  `setSessionTitle` added and synced from `AgentWorkspaceViewModel`
+  (refresh/select/create) so the top bar shows the real session title.
+  `sendPrompt` moves the optimistic user message inside the send block, after
+  session creation, for both new and existing sessions.
+- Diagnostics fixes in the same working tree: `InMemoryDiagnosticsLogger.log()`
+  now respects the `enabled` flag like `logEvent()`; `DiagnosticsWriter` no longer
+  logs and re-renders the report twice.
+- CI caught four real defects, each fixed without weakening tests:
+  1. `AgentScreen` compile errors — `animateFloat`/`rememberInfiniteTransition`
+     live in `androidx.compose.animation.core`, not `androidx.compose.animation`;
+     `Icons.Default.Stop` is not in material-icons-core (swapped `Clear`) unlike
+     `Add`/`PlayArrow`/`Send`/`Settings`; `padding(horizontal = 16.dp, bottom = 8.dp)`
+     mixed incompatible overloads (use `start`/`end`/`bottom`).
+  2. `TaskStateMapper` same-state tests must `assertNull` (illegal self-transition).
+  3. `listMessages` `type=user,assistant` needed `%2C` encoding for the API/test.
+  4. `historyLoadPreservesOptimisticUserMessage` asserted the wrong order —
+     history precedes the optimistic user message.
+- New instrumented tests: streaming text assembly by assistant message ID, and
+  history-merge preservation (gated fake history load).
+- Required CI green on `main` at `5921da2`: `verify` `47848452784` and
+  `android-emulator` `47848452711` (API 29 + API 36). `verify` on the first push
+  failed on the Compose compile errors and the emulator job on the assertion
+  order; both fixed in follow-up commits `311570b` and `5921da2`.
+- Limits: x86_64 emulator proves UI wiring, message binding, and mapping logic
+  only; real ARM64 device OpenCode execution remains R1.
