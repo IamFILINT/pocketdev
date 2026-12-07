@@ -18,12 +18,14 @@ class NavigationTest {
     val composeRule = createAndroidComposeRule<MainActivity>()
 
     @Test
-    fun launchesOnDashboard() {
-        composeRule.onNodeWithText("AI-powered development workstation").assertIsDisplayed()
+    fun launchesOnChat() {
+        composeRule.onNodeWithText("OpenCode").assertIsDisplayed()
+        composeRule.onNodeWithText("Message OpenCode…").fetchSemanticsNode()
     }
 
     @Test
     fun dashboardToProjects() {
+        composeRule.onNode(hasText("Dashboard") and isSelectable()).performClick()
         composeRule.onNode(hasText("Projects") and isSelectable()).performClick()
 
         composeRule.onNodeWithText("No projects yet").assertIsDisplayed()
@@ -32,16 +34,18 @@ class NavigationTest {
 
     @Test
     fun dashboardToAgentWorkspace() {
-        composeRule.onNode(hasText("Agent") and isSelectable()).performClick()
+        composeRule.onNode(hasText("Dashboard") and isSelectable()).performClick()
+        composeRule.onNode(hasText("Chat") and isSelectable()).performClick()
 
         composeRule.onNodeWithText("OpenCode").assertIsDisplayed()
         composeRule.onNodeWithText("Server stopped").assertIsDisplayed()
-        composeRule.onNodeWithContentDescription("New session").fetchSemanticsNode()
+        composeRule.onNodeWithContentDescription("Open sessions").fetchSemanticsNode()
         composeRule.onNodeWithText("Message OpenCode…").fetchSemanticsNode()
     }
 
     @Test
     fun dashboardToFiles() {
+        composeRule.onNode(hasText("Dashboard") and isSelectable()).performClick()
         composeRule.onNode(hasText("Files") and isSelectable()).performClick()
 
         composeRule.onNodeWithText("Project files").assertIsDisplayed()
@@ -51,6 +55,7 @@ class NavigationTest {
 
     @Test
     fun dashboardToEditor() {
+        composeRule.onNode(hasText("Dashboard") and isSelectable()).performClick()
         composeRule.onNode(hasText("Editor") and isSelectable()).performClick()
 
         composeRule.onNodeWithText("Open a text file from Files").assertIsDisplayed()
@@ -59,6 +64,7 @@ class NavigationTest {
 
     @Test
     fun dashboardToPackages() {
+        composeRule.onNode(hasText("Dashboard") and isSelectable()).performClick()
         composeRule.onNode(hasTestTag("dashboard_packages")).performScrollTo().performClick()
 
         composeRule.onNode(hasTestTag("packages_screen")).assertIsDisplayed()
@@ -67,6 +73,7 @@ class NavigationTest {
 
     @Test
     fun dashboardToGit() {
+        composeRule.onNode(hasText("Dashboard") and isSelectable()).performClick()
         composeRule.onNode(hasTestTag("dashboard_git")).performScrollTo().performClick()
 
         composeRule.onNode(hasTestTag("git_screen")).assertIsDisplayed()
@@ -75,6 +82,7 @@ class NavigationTest {
 
     @Test
     fun dashboardToServers() {
+        composeRule.onNode(hasText("Dashboard") and isSelectable()).performClick()
         composeRule.onNode(hasTestTag("dashboard_servers")).performScrollTo().performClick()
 
         composeRule.onNodeWithText("Development servers").assertIsDisplayed()
@@ -83,6 +91,7 @@ class NavigationTest {
 
     @Test
     fun dashboardToTerminal() {
+        composeRule.onNode(hasText("Dashboard") and isSelectable()).performClick()
         composeRule.onNode(hasText("Terminal") and isSelectable()).performClick()
 
         composeRule.onNode(hasText("Working directory:", substring = true)).fetchSemanticsNode()
@@ -93,6 +102,7 @@ class NavigationTest {
 
     @Test
     fun projectsToSettingsAndBackToDashboard() {
+        composeRule.onNode(hasText("Dashboard") and isSelectable()).performClick()
         composeRule.onNode(hasText("Projects") and isSelectable()).performClick()
         composeRule.onNodeWithText("No projects yet").assertIsDisplayed()
 

@@ -5,6 +5,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -25,15 +26,18 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Clear
+import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.Send
-import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalNavigationDrawer
+import androidx.compose.material3.ModalDrawerSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
@@ -56,8 +60,10 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kotlinx.coroutines.launch
 import dev.pocketdev.R
 import dev.pocketdev.core.agent.AgentState
+import dev.pocketdev.core.agent.OpenCodeSession
 import dev.pocketdev.core.agent.PermissionDecision
 import dev.pocketdev.core.agent.PermissionRequest
 import dev.pocketdev.core.ai.TaskState
@@ -76,6 +82,8 @@ fun AgentRoute(viewModel: AgentWorkspaceViewModel) {
     val actionError by viewModel.actionError.collectAsStateWithLifecycle()
     val sending by viewModel.sending.collectAsStateWithLifecycle()
     val busy by viewModel.busy.collectAsStateWithLifecycle()
+    val sessions by viewModel.sessions.collectAsStateWithLifecycle()
+    val activeSessionId by viewModel.activeSessionId.collectAsStateWithLifecycle()
 
     AgentScreen(
         agentState = agentState,
@@ -89,15 +97,19 @@ fun AgentRoute(viewModel: AgentWorkspaceViewModel) {
         actionError = actionError,
         sending = sending,
         busy = busy,
+        sessions = sessions,
+        activeSessionId = activeSessionId,
         onInstall = viewModel::installAgent,
         onStartServer = viewModel::startServer,
         onStopServer = viewModel::stopServer,
         onNewSession = viewModel::createSession,
+        onSelectSession = viewModel::selectSession,
         onSendPrompt = viewModel::sendPrompt,
         onPermissionDecision = viewModel::respondToPermission,
     )
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AgentScreen(
     agentState: AgentState,
@@ -111,10 +123,13 @@ fun AgentScreen(
     actionError: String?,
     sending: Boolean,
     busy: Boolean,
+    sessions: List<OpenCodeSession>,
+    activeSessionId: String?,
     onInstall: () -> Unit,
     onStartServer: () -> Unit,
     onStopServer: () -> Unit,
     onNewSession: () -> Unit,
+    onSelectSession: (String) -> Unit,
     onSendPrompt: (String) -> Unit,
     onPermissionDecision: (PermissionDecision) -> Unit,
     modifier: Modifier = Modifier,
@@ -122,6 +137,8 @@ fun AgentScreen(
     var draft by remember { mutableStateOf("") }
     val listState = rememberLazyListState()
     val serverReady = serverState is OpenCodeServerState.Listening
+    val drawerState = androidx.compose.material3.rememberDrawerState(androidx.compose.material3.DrawerValue.Closed)
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
 
     // Auto-scroll to bottom when new messages arrive
     LaunchedEffect(messages.size, streaming) {
@@ -129,53 +146,116 @@ fun AgentScreen(
         if (lastIndex >= 0) listState.animateScrollToItem(lastIndex)
     }
 
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .background(MaterialTheme.colorScheme.surface),
-        verticalArrangement = Arrangement.spacedBy(0.dp),
+    ModalNavigationDrawer(
+        drawerState = drawerState,
+        drawerContent = {
+            ModalDrawerSheet {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Text(
+                        text = stringResource(R.string.agent_sessions_title),
+                        style = MaterialTheme.typography.titleMedium,
+                    )
+                    Button(
+                        onClick = {
+                            onNewSession()
+                            scope.launch { drawerState.close() }
+                        },
+                        enabled = serverReady && !sending,
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Icon(Icons.Default.Add, contentDescription = null)
+                        Spacer(modifier = Modifier.widthIn(min = 8.dp))
+                        Text(stringResource(R.string.agent_chat_new_session))
+                    }
+                }
+                LazyColumn(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .weight(1f),
+                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+                ) {
+                    items(sessions) { session ->
+                        Surface(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(vertical = 4.dp)
+                                .clickable {
+                                    onSelectSession(session.id)
+                                    scope.launch { drawerState.close() }
+                                },
+                            shape = RoundedCornerShape(8.dp),
+                            color = if (session.id == activeSessionId)
+                                MaterialTheme.colorScheme.primaryContainer
+                            else
+                                MaterialTheme.colorScheme.surfaceVariant,
+                        ) {
+                            Text(
+                                text = session.title ?: session.id,
+                                modifier = Modifier.padding(12.dp),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = if (session.id == activeSessionId)
+                                    MaterialTheme.colorScheme.onPrimaryContainer
+                                else
+                                    MaterialTheme.colorScheme.onSurface,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
+                    }
+                }
+            }
+        },
+        modifier = modifier,
     ) {
-        // Top App Bar
-        TopAppBar(
-            modifier = Modifier.fillMaxWidth(),
-            title = {
-                Text(
-                    text = sessionTitle ?: stringResource(R.string.agent_chat_title),
-                    style = MaterialTheme.typography.titleMedium,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            },
-            navigationIcon = {
-                IconButton(onClick = onNewSession, enabled = serverReady && !sending) {
-                    Icon(Icons.Default.Add, contentDescription = stringResource(R.string.agent_chat_new_session))
-                }
-            },
-            actions = {
-                when (agentState) {
-                    is AgentState.NotInstalled -> {
-                        IconButton(onClick = onInstall, enabled = !busy) {
-                            Icon(Icons.Default.Add, contentDescription = stringResource(R.string.dashboard_agent_install))
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(MaterialTheme.colorScheme.surface),
+            verticalArrangement = Arrangement.spacedBy(0.dp),
+        ) {
+            // Top App Bar
+            TopAppBar(
+                modifier = Modifier.fillMaxWidth(),
+                title = {
+                    Text(
+                        text = sessionTitle ?: stringResource(R.string.agent_chat_title),
+                        style = MaterialTheme.typography.titleMedium,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                },
+                navigationIcon = {
+                    IconButton(onClick = { scope.launch { drawerState.open() } }) {
+                        Icon(Icons.Default.Menu, contentDescription = stringResource(R.string.agent_chat_drawer_open))
+                    }
+                },
+                actions = {
+                    when (agentState) {
+                        is AgentState.NotInstalled -> {
+                            IconButton(onClick = onInstall, enabled = !busy) {
+                                Icon(Icons.Default.Add, contentDescription = stringResource(R.string.dashboard_agent_install))
+                            }
+                        }
+                        else -> {
+                            IconButton(onClick = onStartServer, enabled = !busy && agentState is AgentState.Ready) {
+                                Icon(Icons.Default.PlayArrow, contentDescription = stringResource(R.string.agent_server_start))
+                            }
+                            IconButton(onClick = onStopServer, enabled = !busy) {
+                                Icon(Icons.Default.Clear, contentDescription = stringResource(R.string.agent_server_stop))
+                            }
                         }
                     }
-                    else -> {
-                        IconButton(onClick = onStartServer, enabled = !busy && agentState is AgentState.Ready) {
-                            Icon(Icons.Default.PlayArrow, contentDescription = stringResource(R.string.agent_server_start))
-                        }
-                        IconButton(onClick = onStopServer, enabled = !busy) {
-                            Icon(Icons.Default.Clear, contentDescription = stringResource(R.string.agent_server_stop))
-                        }
-                    }
-                }
-                IconButton(onClick = { /* settings */ }, enabled = !busy) {
-                    Icon(Icons.Default.Settings, contentDescription = stringResource(R.string.agent_chat_settings))
-                }
-            },
-            colors = TopAppBarDefaults.topAppBarColors(
-                containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-                titleContentColor = MaterialTheme.colorScheme.onSurface,
-            ),
-        )
+                },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                    titleContentColor = MaterialTheme.colorScheme.onSurface,
+                ),
+            )
 
         // Server status banner when not listening
         if (serverState !is OpenCodeServerState.Listening) {

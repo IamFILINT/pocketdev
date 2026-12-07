@@ -55,7 +55,7 @@ private enum class Destination(
     val showInBottomBar: Boolean = true,
 ) {
     Dashboard("dashboard", R.string.nav_dashboard, Icons.Filled.Home),
-    Agent("agent", R.string.nav_agent, Icons.Filled.Build),
+    Agent("agent", R.string.nav_chat, Icons.Filled.Build),
     Files("files", R.string.nav_files, Icons.AutoMirrored.Filled.List),
     Editor("editor", R.string.nav_editor, Icons.Filled.Edit),
     Terminal("terminal", R.string.nav_terminal, Icons.Filled.PlayArrow),
@@ -88,14 +88,16 @@ fun PocketDevApp() {
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = {
-                    Text(
-                        text = destinationForRoute(currentRoute)?.labelRes?.let { stringResource(it) }
-                            ?: stringResource(R.string.app_name),
-                    )
-                },
-            )
+            if (currentRoute != Destination.Agent.route) {
+                TopAppBar(
+                    title = {
+                        Text(
+                            text = destinationForRoute(currentRoute)?.labelRes?.let { stringResource(it) }
+                                ?: stringResource(R.string.app_name),
+                        )
+                    },
+                )
+            }
         },
         bottomBar = {
             NavigationBar {
@@ -120,7 +122,7 @@ fun PocketDevApp() {
     ) { innerPadding ->
         NavHost(
             navController = navController,
-            startDestination = Destination.Dashboard.route,
+            startDestination = Destination.Agent.route,
             modifier = Modifier.padding(innerPadding),
         ) {
             composable(Destination.Dashboard.route) {
