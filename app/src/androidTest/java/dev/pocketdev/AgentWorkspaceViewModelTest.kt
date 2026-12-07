@@ -5,9 +5,13 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import dev.pocketdev.core.agent.AgentState
 import dev.pocketdev.core.agent.OpenCodeServerConnection
+import dev.pocketdev.core.agent.MessagePage
 import dev.pocketdev.core.agent.OpenCodeSession
 import dev.pocketdev.core.agent.OpenCodeSessionApi
 import dev.pocketdev.core.agent.PermissionDecision
+import dev.pocketdev.core.agent.PromptAgent
+import dev.pocketdev.core.agent.PromptFile
+import dev.pocketdev.core.agent.PromptSkill
 import dev.pocketdev.core.agent.ServerSentEvent
 import dev.pocketdev.core.ai.TaskState
 import dev.pocketdev.core.settings.AgentModelSelection
@@ -76,6 +80,28 @@ class AgentWorkspaceViewModelTest {
             prompts.add(sessionId to text)
             return "{}"
         }
+
+        override fun prompt(
+            sessionId: String,
+            text: String,
+            id: String?,
+            files: List<PromptFile>?,
+            agents: List<PromptAgent>?,
+            skills: List<PromptSkill>?,
+            metadata: Map<String, Any>?,
+            delivery: String?,
+            resume: Boolean?,
+        ): String {
+            promptBlock?.invoke()
+            prompts.add(sessionId to text)
+            return "{}"
+        }
+
+        override fun listMessages(
+            sessionId: String,
+            cursor: String?,
+            types: List<String>?,
+        ): MessagePage = MessagePage(emptyList())
 
         override fun replyPermission(sessionId: String, requestId: String, decision: PermissionDecision) {
             replies.add(Triple(sessionId, requestId, decision))

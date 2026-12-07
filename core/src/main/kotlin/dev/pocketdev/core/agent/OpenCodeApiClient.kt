@@ -210,16 +210,176 @@ class OpenCodeApiClient(
     }
 
     /**
-     * Calls `POST /api/session/{sessionID}/prompt`. Returns the raw response body;
-     * event-stream processing belongs to the AI workspace milestone.
+     * Calls `POST /api/session/{sessionID}/prompt` with minimal payload.
+     * Returns the raw response body.
      */
-    override fun prompt(sessionId: String, text: String): String {
+    override fun prompt(sessionId: String, text: String): String =
+        prompt(sessionId, text, id = null, files = null, agents = null, skills = null)
+
+    /**
+     * Calls `POST /api/session/{sessionID}/prompt` with the full V2 payload shape.
+     * Returns the raw response body; event-stream processing belongs to the AI workspace.
+     */
+    override fun prompt(
+        sessionId: String,
+        text: String,
+        id: String?,
+        files: List<PromptFile>?,
+        agents: List<PromptAgent>?,
+        skills: List<PromptSkill>?,
+        metadata: Map<String, Any>?,
+        delivery: String?,
+        resume: Boolean?,
+    ): String {
         val body = StringBuilder().apply {
-            append("{\"text\":")
+            append('{')
+            var first = true
+            if (id != null) {
+                append("\"id\":")
+                appendString(this, id)
+                first = false
+            }
+            if (!first) append(',')
+            append("\"text\":")
             appendString(this, text)
+            if (!files.isNullOrEmpty()) {
+                append(",\"files\":[")
+                files.forEachIndexed { i, f ->
+                    if (i > 0) append(',')
+                    append("{")
+                    append("\"uri\":")
+                    appendString(this, f.uri)
+                    f.source?.let { src ->
+                        append(",\"source\":{")
+                        append("\"type\":")
+                        appendString(this, src.type)
+                        if (src.type == "uri" && src.uri != null) {
+                            append(",\"uri\":")
+                            appendString(this, src.uri)
+                        }
+                        append('}')
+                    }
+                    f.name?.let {
+                        append(",\"name\":")
+                        appendString(this, it)
+                    }
+                    f.description?.let {
+                        append(",\"description\":")
+                        appendString(this, it)
+                    }
+                    f.mention?.let { mc ->
+                        append(",\"mention\":")
+                        appendMention(this, mc)
+                    }
+                    append('}')
+                }
+                append(']')
+            }
+            if (!agents.isNullOrEmpty()) {
+                append(",\"agents\":[")
+                agents.forEachIndexed { i, a ->
+                    if (i > 0) append(',')
+                    append("{\"name\":")
+                    appendString(this, a.name)
+                    a.mention?.let {
+                        append(",\"mention\":")
+                        appendMention(this, it)
+                    }
+                    append('}')
+                }
+                append(']')
+            }
+            if (!skills.isNullOrEmpty()) {
+                append(",\"skills\":[")
+                skills.forEachIndexed { i, s ->
+                    if (i > 0) append(',')
+                    append("{\"id\":")
+                    appendString(this, s.id)
+                    s.mention?.let {
+                        append(",\"mention\":")
+                        appendMention(this, it)
+                    }
+                    append('}')
+                }
+                append(']')
+            }
+            if (!metadata.isNullOrEmpty()) {
+                append(",\"metadata\":{")
+                var metaFirst = true
+                metadata.forEach { (key, value) ->
+                    if (!metaFirst) append(',')
+                    metaFirst = false
+                    appendString(this, key)
+                    append(':')
+                    appendJsonValue(this, value)
+                }
+                append('}')
+            }
+            if (delivery != null) {
+                append(",\"delivery\":")
+                appendString(this, delivery)
+            }
+            if (resume != null) {
+                append(",\"resume\":")
+                append(resume.toString())
+            }
             append('}')
         }.toString()
         return post("/api/session/${encodePathSegment(sessionId)}/prompt", body).body
+    }
+
+    /** Calls `GET /api/session/{sessionID}/message`. */
+    override fun listMessages(sessionId: String, cursor: String?, types: List<String>?): MessagePage {
+        val params = StringBuilder()
+        if (cursor != null) {
+            params.append("cursor=").append(encodePathSegment(cursor))
+        }
+        if (!types.isNullOrEmpty()) {
+            if (params.isNotEmpty()) params.append('&')
+            params.append("type=").append(encodePathSegment(types.joinToString(",")))
+        }
+        val path = "/api/session/${encodePathSegment(sessionId)}/message" +
+            if (params.isNotEmpty()) "?$params" else ""
+        val response = get(path)
+        val root = Json.parseObject(response.body)
+        val data = root.field("data")?.asArray().orEmpty()
+        val messages = data.mapNotNull { entry ->
+            val obj = entry?.asObject() ?: return@mapNotNull null
+            val msgId = obj.field("id")?.asString() ?: return@mapNotNull null
+            val msgType = obj.field("type")?.asString() ?: return@mapNotNull null
+            val timeObj = obj.field("time")?.asObject()
+            val timeCreated = timeObj?.field("created")?.asLong()
+            val text = extractMessageText(obj, msgType)
+            SessionMessage(
+                id = msgId,
+                type = msgType,
+                text = text,
+                timeCreated = timeCreated,
+            )
+        }
+        val cursorObj = root.field("cursor")?.asObject()
+        val nextCursor = cursorObj?.field("next")?.asString()
+        val previousCursor = cursorObj?.field("previous")?.asString()
+        return MessagePage(
+            messages = messages,
+            cursor = nextCursor,
+            hasNext = nextCursor != null,
+            hasPrevious = previousCursor != null,
+        )
+    }
+
+    private fun extractMessageText(obj: Map<String, Any?>, msgType: String): String? {
+        if (msgType != "assistant") return obj.field("text")?.asString()
+        val content = obj.field("content")?.asArray().orEmpty()
+        if (content.isEmpty()) return null
+        return content.mapNotNull { part ->
+            val partObj = part?.asObject() ?: return@mapNotNull null
+            if (partObj.field("type")?.asString() == "text") {
+                partObj.field("text")?.asString()
+            } else {
+                null
+            }
+        }.joinToString(separator = "")
     }
 
     override fun replyPermission(sessionId: String, requestId: String, decision: PermissionDecision) {
@@ -352,6 +512,48 @@ class OpenCodeApiClient(
             appendString(target, model.variant)
         }
         target.append('}')
+    }
+
+    private fun appendMention(target: StringBuilder, mention: PromptMention) {
+        target.append("{\"start\":")
+        target.append(mention.start)
+        target.append(",\"end\":")
+        target.append(mention.end)
+        target.append(",\"text\":")
+        appendString(target, mention.text)
+        target.append('}')
+    }
+
+    private fun appendJsonValue(target: StringBuilder, value: Any?) {
+        when (value) {
+            null -> target.append("null")
+            is String -> appendString(target, value)
+            is Number -> target.append(value.toString())
+            is Boolean -> target.append(value.toString())
+            is Map<*, *> -> {
+                target.append('{')
+                var first = true
+                value.forEach { (key, entry) ->
+                    if (!first) target.append(',')
+                    first = false
+                    appendString(target, key.toString())
+                    target.append(':')
+                    appendJsonValue(target, entry)
+                }
+                target.append('}')
+            }
+            is Iterable<*> -> {
+                target.append('[')
+                var first = true
+                value.forEach { entry ->
+                    if (!first) target.append(',')
+                    first = false
+                    appendJsonValue(target, entry)
+                }
+                target.append(']')
+            }
+            else -> appendString(target, value.toString())
+        }
     }
 
     private fun appendString(target: StringBuilder, value: String) {

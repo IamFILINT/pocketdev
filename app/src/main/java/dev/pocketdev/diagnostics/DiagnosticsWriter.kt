@@ -43,10 +43,8 @@ class DiagnosticsWriter(
         val uri: Uri = resolver.insert(MediaStore.Files.getContentUri(MediaStore.VOLUME_EXTERNAL), values)
             ?: return null
         return runCatching {
+            logger.log("diagnostics", "report written file=$name")
             resolver.openOutputStream(uri)?.use { out ->
-                out.write(logger.renderReport().toByteArray())
-                logger.log("diagnostics", "report written file=$name")
-                // Re-render so the "report written" line is included in this flush.
                 out.write(logger.renderReport().toByteArray())
             } ?: throw IllegalStateException("openOutputStream returned null")
             values.clear()

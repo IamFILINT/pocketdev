@@ -3,6 +3,7 @@ package dev.pocketdev.core.agent
 import com.sun.net.httpserver.HttpServer
 import dev.pocketdev.core.settings.AgentModelSelection
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -128,6 +129,75 @@ class OpenCodeApiClientTest {
         val body = request.body!!.toString(StandardCharsets.UTF_8)
         assertTrue(body.contains("\\n"))
         assertTrue(body.contains("\\\"quoted\\\""))
+    }
+
+    @Test
+    fun promptSerializesFullV2Payload() {
+        val transport = CapturingTransport().apply { response = HttpResponse(200, """{"data":{}}""") }
+        OpenCodeApiClient("http://127.0.0.1:4096", "pw", transport = transport)
+            .prompt(
+                sessionId = "ses_1",
+                text = "hello",
+                id = "msg_1",
+                files = listOf(PromptFile(
+                    uri = "file:///tmp/example.txt",
+                    source = PromptFileSource("uri", "file:///tmp/example.txt"),
+                    name = "example",
+                    description = "d",
+                    mention = PromptMention(0, 3, "exa"),
+                )),
+                agents = listOf(PromptAgent("coder")),
+                skills = listOf(PromptSkill("skill")),
+                metadata = mapOf("source" to "test"),
+                delivery = "steer",
+                resume = false,
+            )
+
+        val request = transport.requests.single()
+        assertEquals("http://127.0.0.1:4096/api/session/ses_1/prompt", request.url)
+        assertEquals("POST", request.method)
+        val body = request.body!!.toString(StandardCharsets.UTF_8)
+        assertTrue(body.contains("\"id\":\"msg_1\""))
+        assertTrue(body.contains("\"text\":\"hello\""))
+        assertTrue(body.contains("\"uri\":\"file:///tmp/example.txt\""))
+        assertTrue(body.contains("\"name\":\"coder\""))
+        assertTrue(body.contains("\"id\":\"skill\""))
+        assertTrue(body.contains("\"source\":\"test\""))
+        assertTrue(body.contains("\"delivery\":\"steer\""))
+        assertTrue(body.contains("\"resume\":false"))
+    }
+
+    @Test
+    fun listMessagesProjectsAssistantTextFromContent() {
+        val transport = CapturingTransport().apply {
+            response = HttpResponse(
+                200,
+                """
+                {"data":[
+                  {"id":"usr_1","type":"user","text":"question","time":{"created":1}},
+                  {
+                    "id":"msg_1",
+                    "type":"assistant",
+                    "time":{"created":2},
+                    "content":[{"type":"text","text":"partial answer"}]
+                  }
+                ],"cursor":{"next":"c2","previous":null}}
+                """.trimIndent(),
+            )
+        }
+        val page = OpenCodeApiClient("http://127.0.0.1:4096", "pw", transport = transport)
+            .listMessages("ses_1", cursor = "c1", types = listOf("user", "assistant"))
+
+        val request = transport.requests.single()
+        assertEquals("GET", request.method)
+        assertTrue(request.url.contains("/api/session/ses_1/message"))
+        assertTrue(request.url.contains("cursor=c1"))
+        assertTrue(request.url.contains("type=user%2Cassistant"))
+        assertEquals(listOf("question"), page.messages.filter { it.isUser }.map { it.text })
+        assertEquals(listOf("partial answer"), page.messages.filter { !it.isUser }.map { it.text })
+        assertEquals("c2", page.cursor)
+        assertTrue(page.hasNext)
+        assertFalse(page.hasPrevious)
     }
 
     @Test

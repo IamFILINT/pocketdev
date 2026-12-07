@@ -58,6 +58,8 @@ class AgentWorkspaceViewModel @JvmOverloads constructor(
     val streaming: StateFlow<Boolean> = session.streaming
     val streamError: StateFlow<String?> = session.error
     val permissionRequest: StateFlow<PermissionRequest?> = session.permissionRequest
+    val messages: StateFlow<List<ChatMessage>> = session.messages
+    val sessionTitle: StateFlow<String?> = session.sessionTitle
 
     private val _sessions = MutableStateFlow<List<OpenCodeSession>>(emptyList())
     val sessions: StateFlow<List<OpenCodeSession>> = _sessions.asStateFlow()
@@ -130,6 +132,9 @@ class AgentWorkspaceViewModel @JvmOverloads constructor(
 
     fun selectSession(id: String) {
         _activeSessionId.value = id
+        syncSessionTitle()
+        val client = api
+        if (client != null) session.start(client, id)
         applySelectedModel(modelFlow.value.modelSelection)
     }
 
@@ -142,6 +147,7 @@ class AgentWorkspaceViewModel @JvmOverloads constructor(
         appliedSessionId = created.id
         refreshSessions(client)
         _activeSessionId.value = created.id
+        syncSessionTitle()
     }
 
     fun sendPrompt(text: String) {
@@ -153,13 +159,21 @@ class AgentWorkspaceViewModel @JvmOverloads constructor(
         diagnostics.logEvent("agent", "prompt_sent", mapOf("length" to prompt.length.toString()))
         runSend { client ->
             val model = selectedModel()
-            val sessionId = _activeSessionId.value ?: client.createSession(model = model).id.also { newId ->
+            val sessionId = _activeSessionId.value
+            if (sessionId == null) {
+                val created = client.createSession(model = model)
                 appliedModel = model
-                appliedSessionId = newId
+                appliedSessionId = created.id
                 refreshSessions(client)
-                _activeSessionId.value = newId
+                _activeSessionId.value = created.id
+                syncSessionTitle()
+                session.start(client, created.id)
+                session.addUserMessage(prompt)
+                client.prompt(created.id, prompt)
+            } else {
+                session.addUserMessage(prompt)
+                client.prompt(sessionId, prompt)
             }
-            client.prompt(sessionId, prompt)
         }
     }
 
@@ -173,9 +187,14 @@ class AgentWorkspaceViewModel @JvmOverloads constructor(
         diagnostics.log("agent", "attached")
         val client = runtime.newApiClient() ?: return
         api = client
-        session.start(client)
         viewModelScope.launch(Dispatchers.IO) {
             refreshSessions(client)
+            val active = _activeSessionId.value
+            if (active != null) {
+                session.start(client, active)
+            } else {
+                session.start(client)
+            }
             applySelectedModel(selectedModel())
         }
     }
@@ -217,8 +236,15 @@ class AgentWorkspaceViewModel @JvmOverloads constructor(
                 if (_activeSessionId.value == null || loaded.none { it.id == _activeSessionId.value }) {
                     _activeSessionId.value = loaded.firstOrNull()?.id
                 }
+                syncSessionTitle()
             }
             .onFailure { _actionError.value = it.message ?: it::class.simpleName }
+    }
+
+    private fun syncSessionTitle() {
+        val activeId = _activeSessionId.value
+        val title = _sessions.value.firstOrNull { it.id == activeId }?.title
+        session.setSessionTitle(title)
     }
 
     private fun runBusy(block: () -> Unit) {

@@ -5,6 +5,7 @@ import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -33,10 +34,10 @@ class NavigationTest {
     fun dashboardToAgentWorkspace() {
         composeRule.onNode(hasText("Agent") and isSelectable()).performClick()
 
-        composeRule.onNodeWithText("Agent workspace").assertIsDisplayed()
-        composeRule.onNodeWithText("Task state").performScrollTo().assertIsDisplayed()
-        composeRule.onNodeWithText("New session").fetchSemanticsNode()
-        composeRule.onNodeWithText("Prompt").fetchSemanticsNode()
+        composeRule.onNodeWithText("OpenCode").assertIsDisplayed()
+        composeRule.onNodeWithText("Server stopped").assertIsDisplayed()
+        composeRule.onNodeWithContentDescription("New session").fetchSemanticsNode()
+        composeRule.onNodeWithText("Message OpenCode…").fetchSemanticsNode()
     }
 
     @Test

@@ -2,10 +2,15 @@ package dev.pocketdev
 
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import dev.pocketdev.core.agent.MessagePage
 import dev.pocketdev.core.agent.OpenCodeSession
 import dev.pocketdev.core.agent.OpenCodeSessionApi
 import dev.pocketdev.core.agent.PermissionDecision
+import dev.pocketdev.core.agent.PromptAgent
+import dev.pocketdev.core.agent.PromptFile
+import dev.pocketdev.core.agent.PromptSkill
 import dev.pocketdev.core.agent.ServerSentEvent
+import dev.pocketdev.core.agent.SessionMessage
 import dev.pocketdev.core.ai.TaskState
 import dev.pocketdev.ui.agent.AgentSessionViewModel
 import org.junit.After
@@ -75,6 +80,8 @@ class AgentSessionViewModelTest {
     private class FakeApi(
         private val events: List<ServerSentEvent> = emptyList(),
         private val failure: Exception? = null,
+        private val history: List<SessionMessage> = emptyList(),
+        private val historyGate: CountDownLatch? = null,
     ) : OpenCodeSessionApi {
         val replies = mutableListOf<Triple<String, String, PermissionDecision>>()
         override fun listSessions(limit: Int): List<OpenCodeSession> = emptyList()
@@ -87,6 +94,25 @@ class AgentSessionViewModelTest {
             model: dev.pocketdev.core.settings.AgentModelSelection,
         ) = Unit
         override fun prompt(sessionId: String, text: String): String = "{}"
+        override fun prompt(
+            sessionId: String,
+            text: String,
+            id: String?,
+            files: List<PromptFile>?,
+            agents: List<PromptAgent>?,
+            skills: List<PromptSkill>?,
+            metadata: Map<String, Any>?,
+            delivery: String?,
+            resume: Boolean?,
+        ): String = "{}"
+        override fun listMessages(
+            sessionId: String,
+            cursor: String?,
+            types: List<String>?,
+        ): MessagePage {
+            historyGate?.await(5, TimeUnit.SECONDS)
+            return MessagePage(history)
+        }
         override fun replyPermission(sessionId: String, requestId: String, decision: PermissionDecision) {
             replies.add(Triple(sessionId, requestId, decision))
         }
@@ -113,6 +139,22 @@ class AgentSessionViewModelTest {
             model: dev.pocketdev.core.settings.AgentModelSelection,
         ) = Unit
         override fun prompt(sessionId: String, text: String): String = "{}"
+        override fun prompt(
+            sessionId: String,
+            text: String,
+            id: String?,
+            files: List<PromptFile>?,
+            agents: List<PromptAgent>?,
+            skills: List<PromptSkill>?,
+            metadata: Map<String, Any>?,
+            delivery: String?,
+            resume: Boolean?,
+        ): String = "{}"
+        override fun listMessages(
+            sessionId: String,
+            cursor: String?,
+            types: List<String>?,
+        ): MessagePage = MessagePage(emptyList())
         override fun replyPermission(sessionId: String, requestId: String, decision: PermissionDecision) = Unit
         override fun streamEvents(sessionId: String?, onEvent: (ServerSentEvent) -> Boolean): Int {
             started.countDown()
@@ -210,5 +252,45 @@ class AgentSessionViewModelTest {
         assertFalse(viewModel.streaming.value)
         Thread.sleep(100)
         assertNull(viewModel.error.value)
+    }
+
+    @Test
+    fun textDeltaAppendsToMatchingAssistantMessage() {
+        viewModel.applyEvent(ServerSentEvent("session.text.started", """{"data":{"assistantMessageID":"a1"}}""", null))
+        viewModel.applyEvent(ServerSentEvent("session.text.delta", """{"data":{"delta":"Hello "}}""", null))
+        viewModel.applyEvent(ServerSentEvent("session.text.started", """{"data":{"assistantMessageID":"a2"}}""", null))
+        viewModel.applyEvent(ServerSentEvent("session.text.delta", """{"data":{"delta":"World"}}""", null))
+
+        val msgs = viewModel.messages.value
+        assertEquals(2, msgs.size)
+        assertFalse(msgs[0].isUser)
+        assertEquals("a1", msgs[0].id)
+        assertEquals("Hello ", msgs[0].text)
+        assertFalse(msgs[1].isUser)
+        assertEquals("a2", msgs[1].id)
+        assertEquals("World", msgs[1].text)
+    }
+
+    @Test
+    fun historyLoadPreservesOptimisticUserMessage() {
+        val gate = CountDownLatch(1)
+        val api = FakeApi(
+            history = listOf(
+                SessionMessage(id = "msg_1", type = "assistant", text = "past answer"),
+            ),
+            historyGate = gate,
+        )
+
+        viewModel.start(api, "ses_1")
+        viewModel.addUserMessage("hi")
+        gate.countDown()
+
+        await { viewModel.messages.value.any { it.id == "msg_1" } }
+        val msgs = viewModel.messages.value
+        assertEquals(2, msgs.size)
+        assertEquals("hi", msgs[0].text)
+        assertTrue(msgs[0].isUser)
+        assertEquals("msg_1", msgs[1].id)
+        assertEquals("past answer", msgs[1].text)
     }
 }

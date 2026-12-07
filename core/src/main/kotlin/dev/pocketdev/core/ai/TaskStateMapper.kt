@@ -22,11 +22,28 @@ object TaskStateMapper {
     private fun impliedState(event: ServerSentEvent): TaskState? {
         val name = event.type ?: "message"
         return when (name) {
+            // --- Session lifecycle ---
             "session.created" -> TaskState.INITIALIZING
+            "session.archived", "session.unarchived", "session.agent.selected" -> null
+            "session.execution.started" -> TaskState.RUNNING
+            "session.execution.succeeded" -> TaskState.COMPLETED
+            "session.execution.failed" -> TaskState.FAILED
+            "session.execution.interrupted" -> TaskState.COMPLETED
+            "session.step.started" -> TaskState.RUNNING
+            "session.step.failed" -> TaskState.FAILED
+            "session.step.ended" -> TaskState.COMPLETED
+            "session.text.started", "session.text.delta" -> TaskState.RUNNING
+            "session.reasoning.started", "session.reasoning.delta" -> TaskState.THINKING
+            "session.tool.input.started", "session.tool.input.delta" -> TaskState.TOOL_RUNNING
+            "session.tool.called", "session.tool.progress" -> TaskState.TOOL_RUNNING
+            "session.tool.success" -> TaskState.TOOL_RUNNING
+            "session.tool.failed" -> TaskState.TOOL_RUNNING
+            "session.retry.scheduled" -> TaskState.THINKING
+            "permission.asked", "session.permissions" -> TaskState.WAITING_FOR_PERMISSION
+            "permission.replied" -> TaskState.TOOL_RUNNING
+            // Legacy V1 shapes, tolerated for compatibility.
             "session.idle" -> TaskState.COMPLETED
             "session.error" -> TaskState.FAILED
-            "permission.asked" -> TaskState.WAITING_FOR_PERMISSION
-            "permission.replied" -> TaskState.TOOL_RUNNING
             "session.updated" -> sessionUpdatedState(event)
             "message.part.updated" -> messagePartState(event)
             else -> null
@@ -61,6 +78,7 @@ object TaskStateMapper {
             when (root) {
                 is Map<*, *> -> (root[name] as? String)
                     ?: (root["properties"] as? Map<*, *>)?.get(name) as? String
+                    ?: (root["data"] as? Map<*, *>)?.get(name) as? String
                 else -> null
             }
         } catch (e: Exception) {
