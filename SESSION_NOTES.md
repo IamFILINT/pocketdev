@@ -846,3 +846,19 @@
   order; both fixed in follow-up commits `311570b` and `5921da2`.
 - Limits: x86_64 emulator proves UI wiring, message binding, and mapping logic
   only; real ARM64 device OpenCode execution remains R1.
+
+## Session 33 — 2026-12-08
+
+### Chat-first UI CI fix
+- Diagnosed the chat-first UI compile failures: `AgentScreen.kt` was missing the
+  final function-closing `}`, so `MessageBubble`, `StreamingCursor`, and
+  `serverStatusText` were parsed as local declarations and their references
+  failed to resolve.
+- Added the single missing closing brace in `b372007`; no UI behavior was
+  changed or reverted.
+- GitHub Actions verification passed on `main`:
+  - `verify` run `47941655549`
+  - `android-emulator` run `47941655741` (API 29 + API 36)
+  - `native-runtime-ci` run `47941655645`
+- Updated the Milestone 5 roadmap evidence with the chat-first UI and session
+  drawer verification runs.

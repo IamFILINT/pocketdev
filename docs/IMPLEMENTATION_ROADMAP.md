@@ -98,9 +98,13 @@ gap and is not claimed as validated here.
 ## Milestone 5 — AI workspace
 
 - [x] Streaming event UI, sessions, prompts, provider/model settings, permission prompts
+- [x] Chat-first home screen, session drawer, and chat-first navigation labels
 
 **Exit evidence:** PR #36, verify `45237366899`/`45237378788` and
-`android-emulator` `45237367091`/`45237378747` (all green). Permission execution
+`android-emulator` `45237367091`/`45237378747` (all green). Chat-first UI and
+session drawer verified at `b372007`: `verify` `47941655549`,
+`android-emulator` `47941655741` (API 29 + API 36), and
+`native-runtime-ci` `47941655645` (all green). Permission execution
 against a live ARM64 OpenCode server remains the accepted R1 device gap.
 
 ## Milestone 6 — Terminal and filesystem
