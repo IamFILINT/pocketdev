@@ -479,6 +479,7 @@ fun AgentScreen(
         }
     }
 }
+}
 
 @Composable
 fun MessageBubble(
