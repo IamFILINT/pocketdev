@@ -68,7 +68,7 @@ Maintained per the mandatory testing policy ([section 10](TESTING_POLICY.md#10-t
 | RuntimePreloadDeployer | preload deploy | unit | `runtime/.../RuntimePreloadDeployerTest.kt` | verify | Verified |
 | OpenCodeServer | supervision state machine | unit | `runtime/.../OpenCodeServerTest.kt` | verify | Verified |
 | ProcessLauncher | interface | unit | (trivial; covered by OpenCodeServerTest) | verify | Verified |
-| OpenCodeController | provision/start/stop | unit | missing (Android-bound) | - | Pending |
+| OpenCodeController | provision fail-closed below min API; start refuses missing binary | instrumentation | `app/src/androidTest/.../OpenCodeControllerTest.kt` | android-emulator | Verified |
 | RuntimeExecutionHealthCheck | real Bionic exec | integration | missing (device-bound) | - | Pending |
 | RuntimeController (full) | provisioning orchestration | unit | missing (Android-bound) | - | Pending |
 | RuntimeCommandExecutor | injected launcher cwd/argv, concurrent stdout/stderr drain, bounded/truncated output, immediate deadline with open stdout, graceful/forced kill, reader failure, missing program fail-closed | unit | `runtime/.../command/RuntimeCommandExecutorTest.kt` | verify | Verified (PR #43, run 46255470665; main, runs 46277195127/46278410571) |
@@ -93,6 +93,7 @@ Maintained per the mandatory testing policy ([section 10](TESTING_POLICY.md#10-t
 | AgentWorkspaceViewModel permission | expose pending request and forward reply decision | instrumentation | `app/src/androidTest/.../AgentWorkspaceViewModelTest.kt` | android-emulator | Verified (PR #36) |
 | AgentWorkspaceViewModel selected model | create-session `model` object, prompting uses selected model, settings change switches active session | instrumentation | `app/src/androidTest/.../AgentWorkspaceViewModelTest.kt` | android-emulator | Verified (PR #39) |
 | AgentScreen + nav | Agent tab renders task/server cards | instrumentation | `app/src/androidTest/.../NavigationTest.kt` | android-emulator | Verified (PR #39) |
+| AgentScreen chat-first UI | empty state; session drawer open/close; new-session and select-session callbacks; message bubbles; streaming typing indicator; composer send; server stopped/failed banners; permission decision forwarding; action error; install action; session title in top bar | instrumentation | `app/src/androidTest/.../ui/agent/AgentScreenTest.kt` | android-emulator | Pending (new tests; awaiting CI evidence) |
 | FilesViewModel | selected-project file ops, search, preview | instrumentation | `app/src/androidTest/.../FilesViewModelTest.kt` | android-emulator | Verified (runs 45353945512, 45353953646) |
 | FilesViewModel async filesystem/SAF | IO-dispatcher operations, progress/cancel state, explicit failure and partial failure | instrumentation | `app/src/androidTest/.../FilesViewModelTest.kt` | android-emulator | Verified (runs 45353945512, 45353953646) |
 | FilesViewModel displayed-root stability | external project switch does not retarget active file operations | instrumentation | `app/src/androidTest/.../FilesViewModelTest.kt` | android-emulator | Verified (run 45341647148) |
@@ -120,11 +121,11 @@ Maintained per the mandatory testing policy ([section 10](TESTING_POLICY.md#10-t
 
 | Item | Expected behavior | Test type | Location | Workflow | Status |
 | --- | --- | --- | --- | --- | --- |
-| CI release signing | signed release APK from protected `release` Environment secrets; fails closed when secrets are absent | CI build | `.github/workflows/release.yml`, `app/build.gradle.kts` | release-candidate | Pending (owner configures secrets; tag/dispatch run) |
-| APK checksums | `sha256sums.txt` produced for the signed RC APK | CI packaging | `.github/workflows/release.yml` | release-candidate | Pending (tag/dispatch run) |
-| Signature verification | `apksigner verify` accepts the RC APK and prints certificate evidence | CI packaging | `.github/workflows/release.yml` | release-candidate | Pending (tag/dispatch run) |
-| Third-party notices | `THIRD_PARTY_NOTICES.md`, `NOTICE`, and `LICENSE` attached with RC artifacts | CI packaging | `.github/workflows/release.yml` | release-candidate | Pending (tag/dispatch run) |
-| Debug APK size | debug APK byte size recorded in `apk-size-debug.txt` | CI packaging | `.github/workflows/verify.yml` | verify | Pending (PR head CI) |
+| CI release signing | signed release APK from protected `release` Environment secrets; fails closed when secrets are absent | CI build | `.github/workflows/release.yml`, `app/build.gradle.kts` | release-candidate | Verified (run 47500018324) |
+| APK checksums | `sha256sums.txt` produced for the signed RC APK | CI packaging | `.github/workflows/release.yml` | release-candidate | Verified (run 47500018324) |
+| Signature verification | `apksigner verify` accepts the RC APK and prints certificate evidence | CI packaging | `.github/workflows/release.yml` | release-candidate | Verified (run 47500018324; V2 signature, certificate printed) |
+| Third-party notices | `THIRD_PARTY_NOTICES.md`, `NOTICE`, and `LICENSE` attached with RC artifacts | CI packaging | `.github/workflows/release.yml` | release-candidate | Verified (run 47500018324) |
+| Debug APK size | debug APK byte size recorded in `apk-size-debug.txt` | CI packaging | `.github/workflows/verify.yml` | verify | Verified (37.6 MB debug; runs 47280887754/47280879117) |
 
 ## Native payloads (static, x86_64 runner)
 
