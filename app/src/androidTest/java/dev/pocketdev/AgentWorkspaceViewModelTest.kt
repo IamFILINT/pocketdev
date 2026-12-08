@@ -154,12 +154,23 @@ class AgentWorkspaceViewModelTest {
     }
 
     private fun await(timeoutMs: Long = 3_000, condition: () -> Boolean) {
-        val deadline = System.currentTimeMillis() + timeoutMs
-        while (System.currentTimeMillis() < deadline) {
-            if (condition()) return
-            Thread.sleep(10)
-        }
-        assertTrue("condition was not met within ${timeoutMs}ms", condition())
+        val latch = CountDownLatch(1)
+        val thread = Thread {
+            val deadline = System.currentTimeMillis() + timeoutMs
+            while (System.currentTimeMillis() < deadline) {
+                if (condition()) {
+                    latch.countDown()
+                    return@Thread
+                }
+                Thread.sleep(10)
+            }
+            if (condition()) {
+                latch.countDown()
+            } else {
+                throw AssertionError("condition was not met within ${timeoutMs}ms")
+            }
+        }.apply { start() }
+        assertTrue("Timed out waiting for condition", latch.await(timeoutMs + 1_000, TimeUnit.MILLISECONDS))
     }
 
     @Test
