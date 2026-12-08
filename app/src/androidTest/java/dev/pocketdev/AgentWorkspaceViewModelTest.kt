@@ -388,4 +388,22 @@ class AgentWorkspaceViewModelTest {
         await { !viewModel.sending.value && runtime.api.prompts.size == 1 }
         assertEquals(first.canonicalPath, viewModel.serverContext.value?.rootPath)
     }
+
+    @Test
+    fun restartingServerDetachesTheOldStreamBeforeAttachingAgain() {
+        val runtime = FakeRuntime()
+        val viewModel = AgentWorkspaceViewModel(application, runtime, projectDir, selectedFlow(project("test", "Test", projectDir)))
+
+        viewModel.startServer()
+        await { viewModel.sessions.value.isNotEmpty() && runtime.api.streamCalls >= 1 }
+        assertEquals("ses_1", viewModel.activeSessionId.value)
+
+        runtime.api.sessions.add(OpenCodeSession("ses_2", "Second session", null))
+        viewModel.startServer()
+
+        await { runtime.api.streamCalls >= 2 }
+        assertEquals(2, viewModel.sessions.value.size)
+        assertNull(viewModel.actionError.value)
+        assertFalse(viewModel.streaming.value)
+    }
 }

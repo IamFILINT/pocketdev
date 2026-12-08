@@ -120,6 +120,7 @@ class AgentWorkspaceViewModel @JvmOverloads constructor(
         val context = _selectedContext.value
             ?: throw IllegalStateException("Selected project root is invalid")
         diagnostics.log("agent", "server_start_requested")
+        detach()
         runtime.startServer(File(context.rootPath))
         _serverContext.value = context
     }
