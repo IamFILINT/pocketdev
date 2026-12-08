@@ -348,7 +348,7 @@ class AgentScreenTest {
                 serverState = OpenCodeServerState.Listening(
                     OpenCodeServerConnection("http://127.0.0.1:4096", 4096, "opencode", "secret"),
                 ),
-                taskState = TaskState.WAITING_PERMISSION,
+                taskState = TaskState.WAITING_FOR_PERMISSION,
                 streaming = false,
                 streamError = null,
                 messages = emptyList(),
