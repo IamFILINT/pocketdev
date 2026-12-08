@@ -140,6 +140,8 @@ class AgentWorkspaceViewModelTest {
                     password = "pw",
                 ),
             )
+            serverState.value = OpenCodeServerState.Stopped
+            serverState.value = OpenCodeServerState.Starting
             serverState.value = listening
             return listening
         }
