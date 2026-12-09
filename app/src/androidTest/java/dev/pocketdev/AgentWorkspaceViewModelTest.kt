@@ -408,13 +408,13 @@ class AgentWorkspaceViewModelTest {
         val viewModel = AgentWorkspaceViewModel(application, runtime, projectDir, selectedFlow(project("test", "Test", projectDir)))
 
         viewModel.startServer()
-        await { viewModel.sessions.value.isNotEmpty() && runtime.api.streamCalls >= 1 }
+        await { viewModel.sessions.value.isNotEmpty() && runtime.api.streamCalls >= 1 && !viewModel.busy.value }
         assertEquals("ses_1", viewModel.activeSessionId.value)
 
         runtime.api.sessions.add(OpenCodeSession("ses_2", "Second session", null))
         viewModel.startServer()
 
-        await { viewModel.sessions.value.size == 2 }
+        await { viewModel.sessions.value.size == 2 && !viewModel.busy.value }
         assertEquals(2, viewModel.sessions.value.size)
         assertNull(viewModel.actionError.value)
         assertFalse(viewModel.streaming.value)
