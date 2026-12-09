@@ -414,7 +414,7 @@ class AgentWorkspaceViewModelTest {
         runtime.api.sessions.add(OpenCodeSession("ses_2", "Second session", null))
         viewModel.startServer()
 
-        await { runtime.api.streamCalls >= 2 }
+        await { viewModel.sessions.value.size == 2 }
         assertEquals(2, viewModel.sessions.value.size)
         assertNull(viewModel.actionError.value)
         assertFalse(viewModel.streaming.value)

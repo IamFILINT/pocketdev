@@ -76,6 +76,7 @@ class AgentWorkspaceViewModel @JvmOverloads constructor(
     private val _actionError = MutableStateFlow<String?>(null)
     val actionError: StateFlow<String?> = _actionError.asStateFlow()
 
+    @Volatile
     private var attachedUrl: String? = null
     private var api: OpenCodeSessionApi? = null
     private var appliedSessionId: String? = null
