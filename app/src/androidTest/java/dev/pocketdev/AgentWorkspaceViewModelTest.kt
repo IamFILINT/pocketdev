@@ -123,6 +123,7 @@ class AgentWorkspaceViewModelTest {
         override val serverState = MutableStateFlow<OpenCodeServerState>(OpenCodeServerState.Stopped)
         var installed = false
         var startedDir: File? = null
+        private var startCount = 0
 
         override fun install(): AgentState {
             installed = true
@@ -133,11 +134,12 @@ class AgentWorkspaceViewModelTest {
 
         override fun startServer(projectDir: File): OpenCodeServerState {
             startedDir = projectDir
+            startCount++
             val listening = OpenCodeServerState.Listening(
                 OpenCodeServerConnection(
                     url = "http://127.0.0.1:4096",
-                    port = 4096,
-                    password = "pw",
+                    port = 4096 + startCount,
+                    password = "pw-$startCount",
                 ),
             )
             serverState.value = OpenCodeServerState.Stopped
