@@ -862,3 +862,30 @@
   - `native-runtime-ci` run `47941655645`
 - Updated the Milestone 5 roadmap evidence with the chat-first UI and session
   drawer verification runs.
+
+## Session 34 — 2026-12-09
+
+### Agent session restart EOF error fix
+- Diagnosed an `EOFException` when restarting the OpenCode server during an active
+  agent session: the old session was not being detached before the server restart,
+  causing the stream to be abruptly closed.
+- Fixed by explicitly calling `detach()` before `runtime.startServer()` in
+  `AgentWorkspaceViewModel.startServer()` (`6d33a73`).
+- Made `attachedUrl` volatile in `AgentWorkspaceViewModel` to ensure cross-thread
+  visibility of the server URL between the main thread and the agent runtime
+  thread (`9c2457a`).
+- Restored accidentally deleted root `CMakeLists.txt` required for the native
+  PTY build (`46f2325`).
+- Fixed `FakeRuntime` state transitions in the restart regression test to properly
+  simulate server restart lifecycle (`648020b`).
+- Updated the restart regression test to poll on a background thread instead of
+  blocking the main looper (`5e77b2f`).
+- Added a wait for the busy flag to clear before asserting restart completion in
+  the regression test (`4d45543`).
+- Used distinct ports in `FakeRuntime` to avoid StateFlow equality suppression
+  causing the test to miss state updates (`052b41c`).
+- GitHub Actions verification passed on `main` at `052b41c`:
+  - `verify` run `48199243203`
+  - `Native runtime static verification` run `48199243107`
+  - `android-emulator` run `48199243096` (API 29 + API 36)
+- All changes are committed and pushed; working tree is clean.
